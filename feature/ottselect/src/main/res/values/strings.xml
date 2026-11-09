@@ -1,0 +1,9 @@
+<resources>
+    <string name="ott_select_title">구독 중인 OTT를\n모두 골라 주세요.</string>
+    <string name="ott_select_sub">고른 곳에서 볼 수 있는 영화만 처방해요.</string>
+    <string name="ott_select_movie_count">%1$,d편</string>
+    <string name="ott_select_change_info">나중에 MY에서 바꿀 수 있어요.</string>
+    <string name="ott_select_movie_btn_no_select">선택 없이 모두 처방받기</string>
+    <string name="ott_select_movie_btn">%1$d개 선택 완료</string>
+
+</resources>
