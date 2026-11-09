@@ -1,0 +1,7 @@
+<resources>
+    <string name="splash_title">영화처방전</string>
+    <string name="splash_sub">오늘 기분에 맞는 영화 처방전을 드릴게요.</string>
+    <string name="splash_failed_message">서버 상태를 확인하지 못했어요.</string>
+    <string name="splash_retry">다시 시도</string>
+    <string name="splash_cancel">취소</string>
+</resources>
