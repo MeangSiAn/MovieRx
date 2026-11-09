@@ -1,0 +1,288 @@
+package com.mosstis.movierx.feature.receipt.step
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
+import com.mosstis.movierx.core.designsystem.theme.MovieTheme
+import com.mosstis.movierx.feature.receipt.R
+import com.mosstis.movierx.feature.receipt.model.ReceiptMood
+import com.mosstis.movierx.feature.receipt.model.ReceiptTime
+import com.mosstis.movierx.feature.receipt.model.color
+
+private const val MOOD_COLUMN_COUNT = 3
+private val CardShape = RoundedCornerShape(12.dp)
+private val BoxShape = RoundedCornerShape(10.dp)
+private val SegmentShape = RoundedCornerShape(8.dp)
+
+/** 문진표 step1: 기분과 볼 수 있는 시간을 고르는 화면. */
+@Composable
+internal fun ReceiptQuestionnaire(
+    selectedMood: ReceiptMood?,
+    onMoodClick: (ReceiptMood) -> Unit,
+    selectedTime: ReceiptTime?,
+    onTimeClick: (ReceiptTime) -> Unit,
+    onHistoryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        ReceiptHeader(onHistoryClick = onHistoryClick)
+
+        Spacer(modifier = Modifier.height(MovieSpacing.space24))
+        ReceiptSectionTitle(number = 1, title = stringResource(R.string.receipt_mood_title))
+        Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+        MoodGrid(
+            selectedMood = selectedMood,
+            onMoodClick = onMoodClick,
+        )
+        if (selectedMood != null) {
+            Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+            MoodDescription(mood = selectedMood)
+        }
+
+        Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
+        ReceiptSectionTitle(number = 2, title = stringResource(R.string.receipt_time_title))
+        Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+        TimeSegment(
+            selectedTime = selectedTime,
+            onTimeClick = onTimeClick,
+        )
+    }
+}
+
+@Composable
+private fun ReceiptHeader(onHistoryClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.receipt_title),
+            modifier = Modifier.weight(1f),
+            style = MovieTheme.typography.largeTitle,
+            color = MovieTheme.colors.white,
+        )
+
+        // 2.0 에서 개발
+//        Text(
+//            text = stringResource(R.string.receipt_history),
+//            modifier = Modifier
+//                .clip(SegmentShape)
+//                .clickable(onClick = onHistoryClick)
+//                .padding(MovieSpacing.space4),
+//            style = MovieTheme.typography.meta,
+//            color = MovieTheme.colors.subText,
+//        )
+    }
+}
+
+@Composable
+private fun ReceiptSectionTitle(
+    number: Int,
+    title: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space8),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .border(1.dp, MovieTheme.colors.subText, RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number.toString(),
+                style = MovieTheme.typography.meta,
+                color = MovieTheme.colors.subText,
+            )
+        }
+        Text(
+            text = title,
+            style = MovieTheme.typography.sectionTitle,
+            color = MovieTheme.colors.white,
+        )
+    }
+}
+
+/** LazyGrid는 세로 스크롤 안에 넣을 수 없어서 Row를 묶어서 3열로 배치한다. */
+@Composable
+private fun MoodGrid(
+    selectedMood: ReceiptMood?,
+    onMoodClick: (ReceiptMood) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(MovieSpacing.space8)) {
+        ReceiptMood.entries.chunked(MOOD_COLUMN_COUNT).forEach { rowMoods ->
+            Row(horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space8)) {
+                rowMoods.forEach { mood ->
+                    MoodCard(
+                        mood = mood,
+                        isSelected = mood == selectedMood,
+                        onClick = { onMoodClick(mood) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // 마지막 줄이 3개보다 적어도 카드 폭이 같도록 빈 칸을 채운다.
+                repeat(MOOD_COLUMN_COUNT - rowMoods.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoodCard(
+    mood: ReceiptMood,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MovieTheme.colors
+    val borderModifier = if (isSelected) {
+        Modifier.border(1.dp, colors.white, CardShape)
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier
+            .clip(CardShape)
+            .background(if (isSelected) colors.selectedBg else colors.cardBg)
+            .then(borderModifier)
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(MovieSpacing.space12),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(mood.color, CircleShape),
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space12))
+        Text(
+            text = stringResource(mood.labelRes),
+            style = MovieTheme.typography.sectionTitle,
+            color = colors.white,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun MoodDescription(mood: ReceiptMood) {
+    val colors = MovieTheme.colors
+    val label = stringResource(mood.labelRes)
+    val description = stringResource(mood.descriptionRes)
+
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(color = colors.white, fontWeight = FontWeight.Bold)) {
+                append(label)
+            }
+            withStyle(SpanStyle(color = colors.subText)) {
+                append(" · ")
+                append(description)
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(BoxShape)
+            .background(colors.cardBg)
+            .padding(
+                horizontal = MovieSpacing.space16,
+                vertical = MovieSpacing.space12,
+            ),
+        style = MovieTheme.typography.body,
+    )
+}
+
+@Composable
+private fun TimeSegment(
+    selectedTime: ReceiptTime?,
+    onTimeClick: (ReceiptTime) -> Unit,
+) {
+    val colors = MovieTheme.colors
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(BoxShape)
+            .background(colors.cardBg)
+            .padding(MovieSpacing.space4),
+    ) {
+        ReceiptTime.entries.forEach { time ->
+            val isSelected = time == selectedTime
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(36.dp)
+                    .clip(SegmentShape)
+                    .background(if (isSelected) colors.selectedBg else Color.Transparent)
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.RadioButton,
+                        onClick = { onTimeClick(time) },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(time.labelRes),
+                    style = if (isSelected) {
+                        MovieTheme.typography.body.copy(fontWeight = FontWeight.Bold)
+                    } else {
+                        MovieTheme.typography.body
+                    },
+                    color = if (isSelected) colors.white else colors.subText,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ReceiptQuestionnairePreview() {
+    MovieTheme {
+        ReceiptQuestionnaire(
+            selectedMood = ReceiptMood.TIRED,
+            onMoodClick = {},
+            selectedTime = ReceiptTime.WITHIN_120,
+            onTimeClick = {},
+            onHistoryClick = {},
+            modifier = Modifier.padding(MovieSpacing.screenHorizontal),
+        )
+    }
+}

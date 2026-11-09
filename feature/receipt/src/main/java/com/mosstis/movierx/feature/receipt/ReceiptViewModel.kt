@@ -1,0 +1,126 @@
+package com.mosstis.movierx.feature.receipt
+
+import android.util.Log
+import com.mosstis.movierx.core.presentation.base.BaseViewModel
+import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
+import com.mosstis.movierx.domain.movie.repository.MovieRepository
+import com.mosstis.movierx.domain.provider.repository.ProviderRepository
+import com.mosstis.movierx.feature.receipt.ReceiptContract.Step
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.time.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
+
+@HiltViewModel
+class ReceiptViewModel @Inject constructor(
+    private val providerRepository : ProviderRepository,
+    private val movieRepository: MovieRepository
+) :
+    BaseViewModel<
+        ReceiptContract.State,
+        ReceiptContract.Action,
+        ReceiptContract.Effect,
+    >(
+        initialState = ReceiptContract.State(),
+    ) {
+
+    init {
+        getProvider()
+    }
+    override fun handleAction(action: ReceiptContract.Action) {
+        when (action) {
+            is ReceiptContract.Action.SelectMood -> {
+                // 기분은 하나만 고를 수 있으므로 새로 고른 값으로 교체한다.
+                updateState { copy(selectedMood = action.mood) }
+            }
+            is ReceiptContract.Action.SelectTime -> {
+                updateState { copy(selectedTime = action.time) }
+            }
+
+            ReceiptContract.Action.GetPrescription -> getRecommendMovie()
+        }
+    }
+
+    /** 저장된 구독중인 ott를 미리 가져온다. **/
+    private fun getProvider() {
+        updateState { copy(isLoading = true) }
+        launchCatching(
+            onError = {
+                updateState { copy(isLoading = false) }
+            }
+        ) {
+            val savedProviders = providerRepository.getDataStoreProvider()
+            updateState {
+                copy(
+                    isLoading = true,
+                    savedProviders = savedProviders
+                )
+            }
+        }
+    }
+
+    /** 사용자가 설정한 조건에 추천 영화를 가져온다  **/
+    private fun getRecommendMovie() {
+        updateState {
+            copy(
+                isLoading = true,
+                step = Step.STEP_MAKING
+            )
+        }
+        launchCatching(
+            onError = {
+                Log.d("testApp@@","$it")
+            }
+        ) {
+            val request = RequestRecommendMovie(
+                genreIds = uiState.value.selectedMood.genreIds,
+                provider = uiState.value.savedProviders.map { it.toInt() }.toList(),
+                maxRuntime = uiState.value.selectedTime.maxRuntimeMinutes
+            )
+
+            val result = coroutineScope {
+                // 너무 빠르게 가져오지말고 최소 2초 딜레이를 만들자
+                val minDelay = async {
+                    delay(2000L.milliseconds)
+                }
+                val response = async {
+                    movieRepository.getRecommendMovie(request)
+                }
+                minDelay.await()
+                val data = response.await()
+                updateState {
+                    copy(
+                        isLoading = false,
+                        recommendMovies = data.movies,
+                        step = Step.STEP_COMPLETE,
+                        issueNumber = createIssueNumber(),
+                        issuedAt = formatIssuedAt(Date()),
+                    )
+                }
+            }
+
+        }
+    }
+
+    /** 교부번호: 영문 대문자 + 숫자 랜덤 10자리 (예: A1B2C3D4E5) */
+    private fun createIssueNumber(): String =
+        (1..ISSUE_NUMBER_LENGTH)
+            .map { ISSUE_NUMBER_CHARS.random() }
+            .joinToString("")
+
+    /** 발급 시각: 2026. 11. 03. 21:42 형식. minSdk 24라 java.time 대신 SimpleDateFormat을 쓴다. */
+    private fun formatIssuedAt(date: Date): String =
+        SimpleDateFormat(ISSUED_AT_PATTERN, Locale.KOREA).format(date)
+
+    private companion object {
+        const val ISSUE_NUMBER_LENGTH = 10
+        val ISSUE_NUMBER_CHARS = ('A'..'Z') + ('0'..'9')
+        const val ISSUED_AT_PATTERN = "yyyy. MM. dd. HH:mm"
+    }
+}

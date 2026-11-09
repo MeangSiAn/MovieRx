@@ -1,0 +1,58 @@
+<resources>
+    <string name="receipt_title">문진표</string>
+    <string name="receipt_history">지난 처방</string>
+    <string name="receipt_mood_title">지금 기분에 가장 가까운 것</string>
+    <string name="receipt_time_title">오늘 볼 수 있는 시간</string>
+    <string name="receipt_prescribe">처방받기</string>
+    <string name="receipt_tab_prescription">처방</string>
+
+    <!-- 처방전 종이 공통 (조제 중 / 처방 결과) -->
+    <string name="receipt_paper_title">처방전</string>
+    <string name="receipt_paper_symptom">증상</string>
+    <string name="receipt_paper_column_movie">처방 영화</string>
+    <string name="receipt_paper_column_dose">1회 복용</string>
+    <string name="receipt_paper_column_provider">조제처</string>
+
+    <!-- 처방 step2: 조제 중 -->
+    <string name="receipt_making_title">딱 맞는 영화를\n조제하고 있어요</string>
+    <string name="receipt_making_issuing">교부번호 발급 중</string>
+    <string name="receipt_making_button">조제 중</string>
+
+    <!-- 처방 step3: 처방 결과 -->
+    <string name="receipt_complete_title">처방 결과</string>
+    <string name="receipt_complete_back">뒤로가기</string>
+    <string name="receipt_complete_issue_number">교부번호 %1$s</string>
+    <string name="receipt_complete_direction">처방 방향</string>
+    <string name="receipt_complete_movie_meta">%1$s · 평점 %2$.1f</string>
+    <string name="receipt_complete_runtime">%1$d분</string>
+    <string name="receipt_complete_reason">처방 사유</string>
+    <string name="receipt_complete_usage">용법</string>
+    <string name="receipt_complete_usage_value">오늘 밤 한 편. 끌리는 것부터 보세요.</string>
+
+    <!-- 문진표 2번 질문: 볼 수 있는 시간 -->
+    <string name="receipt_time_within_100">100분 이내</string>
+    <string name="receipt_time_within_120">2시간 이내</string>
+    <string name="receipt_time_any">상관없음</string>
+
+    <!-- 문진표 1번 질문: 기분 -->
+    <string name="receipt_mood_tired">지쳤어요</string>
+    <string name="receipt_mood_tired_desc">머리 비우고 볼 수 있는 따뜻한 영화를 골라요</string>
+    <string name="receipt_mood_gloomy">울적해요</string>
+    <string name="receipt_mood_gloomy_desc">마음을 토닥여 줄 잔잔한 영화를 골라요</string>
+    <string name="receipt_mood_anxious">불안해요</string>
+    <string name="receipt_mood_anxious_desc">걱정을 잊고 웃을 수 있는 가벼운 영화를 골라요</string>
+    <string name="receipt_mood_excited">설레요</string>
+    <string name="receipt_mood_excited_desc">설렘을 이어 갈 낭만적인 영화를 골라요</string>
+    <string name="receipt_mood_frustrated">답답해요</string>
+    <string name="receipt_mood_frustrated_desc">속이 뻥 뚫리는 시원한 영화를 골라요</string>
+    <string name="receipt_mood_bored">심심해요</string>
+    <string name="receipt_mood_bored_desc">눈을 뗄 수 없는 몰입감 있는 영화를 골라요</string>
+
+    <!-- 처방 결과 '처방 방향' (기분별) -->
+    <string name="receipt_mood_tired_direction">머리 비우고 볼 수 있는 따뜻한 영화</string>
+    <string name="receipt_mood_gloomy_direction">마음을 토닥여 줄 잔잔한 영화</string>
+    <string name="receipt_mood_anxious_direction">걱정을 잊고 웃을 수 있는 가벼운 영화</string>
+    <string name="receipt_mood_excited_direction">설렘을 이어 갈 낭만적인 영화</string>
+    <string name="receipt_mood_frustrated_direction">속이 뻥 뚫리는 시원한 영화</string>
+    <string name="receipt_mood_bored_direction">눈을 뗄 수 없는 몰입감 있는 영화</string>
+</resources>
