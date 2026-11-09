@@ -1,0 +1,64 @@
+package com.mosstis.movierx.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.mosstis.movierx.feature.ottselect.OttSelectRoute
+import com.mosstis.movierx.feature.receipt.ReceiptRoute
+import com.mosstis.movierx.feature.splash.SplashRoute
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object Splash : NavKey
+
+@Serializable
+data object OttSelect : NavKey
+
+@Serializable
+data object Receipt : NavKey
+
+/** 이전 화면으로 돌아갈 수 없게 백스택을 [key] 하나로 교체한다. (Splash → OttSelect → Receipt 단방향 흐름) */
+private fun MutableList<NavKey>.replaceAll(key: NavKey) {
+    clear()
+    add(key)
+}
+
+@Composable
+fun AppNavHost(
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val backStack = rememberNavBackStack(Splash)
+
+    NavDisplay(
+        backStack = backStack,
+        modifier = modifier,
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Splash> {
+                SplashRoute(
+                    onNavigateToOttSelect = { backStack.replaceAll(OttSelect) },
+                    onNavigateToReceipt = { backStack.replaceAll(Receipt) },
+                    onExit = onExit,
+                )
+            }
+            entry<OttSelect> {
+                OttSelectRoute(
+                    onNavigateToReceipt = { backStack.replaceAll(Receipt) },
+                )
+            }
+            entry<Receipt> {
+                ReceiptRoute()
+            }
+        },
+    )
+}
