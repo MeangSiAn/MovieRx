@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -60,8 +59,11 @@ internal fun PrescriptionPaper(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ZigzagBottomShape)
-            .background(PaperBg)
+            // clip(ZigzagBottomShape)으로 내용 전체를 자르면 Android 9 일부 기기(LG G7/V40 등)에서
+            // 복잡한 Path clip 안의 텍스트 일부가 그려지지 않는 렌더링 문제가 있었다.
+            // 내용은 아래 여백(ZigzagHeight 포함) 덕분에 톱니 영역까지 내려가지 않으므로,
+            // 자르지 않고 배경만 톱니 모양으로 그린다. 보이는 모양은 같다.
+            .background(PaperBg, ZigzagBottomShape)
             .padding(
                 start = MovieSpacing.space12,
                 end = MovieSpacing.space12,
