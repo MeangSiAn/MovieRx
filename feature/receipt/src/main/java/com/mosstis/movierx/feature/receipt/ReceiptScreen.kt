@@ -63,9 +63,16 @@ fun ReceiptScreen(
                     )
                 }
                 ReceiptContract.Step.STEP_MAKING -> {
+                    // 조제 중에 도착한 추천 결과의 포스터 주소. 비어 있으면(아직 응답 전) 미리 받기를 하지 않는다.
+                    val posterUrls = remember(uiState.recommendMovies) {
+                        uiState.recommendMovies
+                            .map { it.smallPoster }
+                            .filter { it.isNotBlank() }
+                    }
                     ReceiptMaking(
                         mood = uiState.selectedMood,
                         time = uiState.selectedTime,
+                        posterUrls = posterUrls,
                     )
                 }
 

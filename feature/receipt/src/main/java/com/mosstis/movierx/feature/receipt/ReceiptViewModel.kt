@@ -90,6 +90,8 @@ class ReceiptViewModel @Inject constructor(
             copy(
                 isLoading = true,
                 step = Step.STEP_MAKING,
+                // 다시 처방받는 경우 이전 결과가 남아 있으면 조제 중 화면이 옛 포스터를 미리 받으므로 비운다.
+                recommendMovies = emptyList(),
             )
         }
         launchCatching(
@@ -108,7 +110,12 @@ class ReceiptViewModel @Inject constructor(
                     delay(2000L.milliseconds)
                 }
                 val response = async {
-                    movieRepository.getRecommendMovie(request)
+                    val data = movieRepository.getRecommendMovie(request)
+                    // 결과 화면 전환(STEP_COMPLETE)은 최소 2초 뒤지만, 영화 목록은 받는 즉시 State에 넣는다.
+                    // 조제 중 화면(ReceiptMaking)이 이 목록으로 포스터를 미리 받아 두면,
+                    // 결과 화면에서는 Coil 캐시에서 바로 그려져 회색 칸이 보이는 시간이 줄어든다.
+                    updateState { copy(recommendMovies = data.movies) }
+                    data
                 }
                 minDelay.await()
                 val data = response.await()
