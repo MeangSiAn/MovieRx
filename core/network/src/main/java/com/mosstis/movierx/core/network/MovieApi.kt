@@ -2,9 +2,11 @@ package com.mosstis.movierx.core.network
 
 import com.mosstis.movierx.core.network.model.DataBaseStateResponse
 import com.mosstis.movierx.core.network.model.HealthResponse
+import com.mosstis.movierx.core.network.model.MovieDetailResponse
 import com.mosstis.movierx.core.network.model.ProviderListResponse
 import com.mosstis.movierx.core.network.model.RandomMovieResponse
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 
@@ -28,4 +30,7 @@ interface MovieApi {
         @Query("min_rating") minRating : Int,
         @Query("max_runtime") maxRuntime : Int?, // null이면 파라미터 생략 → 시간 제한 없음
     ) : RandomMovieResponse // 추천영화 가져오기
+
+    @GET("api/movies/{movie_id}")
+    suspend fun getMovieDetail(@Path("movie_id") movieId : Int) : MovieDetailResponse
 }
