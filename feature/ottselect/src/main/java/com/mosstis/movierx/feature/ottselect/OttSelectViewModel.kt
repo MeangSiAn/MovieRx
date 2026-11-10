@@ -72,8 +72,8 @@ class OttSelectViewModel @Inject constructor(
             }
         ) {
             repository.saveProviders(uiState.value.selectedIds)
-            updateState { copy(isLoading = false) }
-            sendEffect(OttSelectContract.Effect.NavigateToReceipt)
+            // 저장 완료는 다시 그려져도 유지되어야 하는 결과라 Effect가 아닌 State로 표현한다.
+            updateState { copy(isLoading = false, isSaved = true) }
         }
     }
 }

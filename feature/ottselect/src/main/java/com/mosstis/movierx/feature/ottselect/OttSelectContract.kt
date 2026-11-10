@@ -11,7 +11,8 @@ object OttSelectContract {
     data class State(
         val isLoading : Boolean,
         val providers : List<Provider> = emptyList(),
-        val selectedIds: Set<String> = emptySet()
+        val selectedIds: Set<String> = emptySet(),
+        val isSaved: Boolean = false, // 저장 완료 → Route가 다음 화면으로 이동
     ) : UiState {
         val selectProviderCount : Int
             get() = selectedIds.size
@@ -22,7 +23,5 @@ object OttSelectContract {
         data object SaveOtt : Action
     }
 
-    sealed interface Effect : UiEffect {
-        data object NavigateToReceipt : Effect
-    }
+    sealed interface Effect : UiEffect
 }

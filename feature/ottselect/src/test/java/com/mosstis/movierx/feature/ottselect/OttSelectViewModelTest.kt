@@ -4,12 +4,9 @@ import com.mosstis.movierx.core.common.error.AppError
 import com.mosstis.movierx.core.common.error.AppException
 import com.mosstis.movierx.domain.provider.model.Provider
 import com.mosstis.movierx.domain.provider.model.ProviderData
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -70,7 +67,7 @@ class OttSelectViewModelTest {
     }
 
     @Test
-    fun `저장하면 선택 목록을 저장하고 다음 화면 이동 Effect를 보낸다`() = runTest {
+    fun `저장하면 선택 목록을 저장하고 저장 완료 상태가 된다`() = runTest {
         val viewModel = createViewModel()
         viewModel.onAction(OttSelectContract.Action.SelectOtt("8"))
         viewModel.onAction(OttSelectContract.Action.SelectOtt("1883"))
@@ -78,7 +75,7 @@ class OttSelectViewModelTest {
         viewModel.onAction(OttSelectContract.Action.SaveOtt)
 
         assertEquals(listOf(setOf("8", "1883")), repository.savedIds)
-        assertEquals(OttSelectContract.Effect.NavigateToReceipt, viewModel.uiEffect.first())
+        assertTrue(viewModel.uiState.value.isSaved)
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
@@ -89,7 +86,7 @@ class OttSelectViewModelTest {
         viewModel.onAction(OttSelectContract.Action.SaveOtt)
 
         assertEquals(listOf(emptySet<String>()), repository.savedIds)
-        assertEquals(OttSelectContract.Effect.NavigateToReceipt, viewModel.uiEffect.first())
+        assertTrue(viewModel.uiState.value.isSaved)
     }
 
     @Test
@@ -102,7 +99,7 @@ class OttSelectViewModelTest {
 
         assertTrue(repository.savedIds.isEmpty())
         assertFalse(viewModel.uiState.value.isLoading)
-        assertNull(withTimeoutOrNull(1_000) { viewModel.uiEffect.first() })
+        assertFalse(viewModel.uiState.value.isSaved)
     }
 
     private companion object {

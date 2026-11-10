@@ -93,7 +93,7 @@ fun OttSelectScreen(
             onClick = {
                 onAction(OttSelectContract.Action.SaveOtt)
             },
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(MovieSpacing.screenHorizontal),
         )
     }
 }
