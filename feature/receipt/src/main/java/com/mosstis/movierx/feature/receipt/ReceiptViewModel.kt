@@ -78,7 +78,7 @@ class ReceiptViewModel @Inject constructor(
             val savedProviders = providerRepository.getDataStoreProvider()
             updateState {
                 copy(
-                    isLoading = true,
+                    isLoading = false,
                     savedProviders = savedProviders
                 )
             }
