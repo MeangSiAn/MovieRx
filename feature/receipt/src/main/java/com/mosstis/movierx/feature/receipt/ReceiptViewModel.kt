@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.receipt
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
+import com.mosstis.movierx.core.presentation.error.messageRes
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
@@ -95,7 +96,15 @@ class ReceiptViewModel @Inject constructor(
             )
         }
         launchCatching(
-            onError = {
+            onError = { error ->
+                updateState {
+                    copy(
+                        isLoading = false,
+                        step = Step.STEP_QUESTION,
+                        recommendMovies = emptyList(),
+                    )
+                }
+                sendEffect(ReceiptContract.Effect.ShowError(error.messageRes())) // 에러 Toast
             }
         ) {
             val request = RequestRecommendMovie(

@@ -1,5 +1,6 @@
 package com.mosstis.movierx.feature.receipt
 
+import androidx.annotation.StringRes
 import com.mosstis.movierx.core.presentation.contract.UiAction
 import com.mosstis.movierx.core.presentation.contract.UiEffect
 import com.mosstis.movierx.core.presentation.contract.UiState
@@ -39,5 +40,7 @@ object ReceiptContract {
         data object ClickBtn : Action // 처방받기
     }
 
-    sealed interface Effect : UiEffect
+    sealed interface Effect : UiEffect {
+        data class ShowError(@StringRes val messageRes: Int) : Effect // 에러 Toast
+    }
 }
