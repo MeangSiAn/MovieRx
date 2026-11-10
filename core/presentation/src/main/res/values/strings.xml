@@ -1,0 +1,7 @@
+<resources>
+    <!-- AppError 공통 메시지 (AppError.messageRes) -->
+    <string name="error_network">인터넷 연결을 확인해 주세요.</string>
+    <string name="error_timeout">서버 응답이 늦어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="error_server">서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="error_unknown">알 수 없는 오류가 발생했어요.</string>
+</resources>

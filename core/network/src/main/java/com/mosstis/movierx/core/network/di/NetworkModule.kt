@@ -1,5 +1,6 @@
 package com.mosstis.movierx.core.network.di
 
+import java.util.concurrent.*
 import com.mosstis.movierx.core.network.AppTokenInterceptor
 import com.mosstis.movierx.core.network.BuildConfig
 import com.mosstis.movierx.core.network.MovieApi
@@ -42,6 +43,9 @@ internal object NetworkModule {
     @Singleton
     fun provideOkHttpClient(logging: HttpLoggingInterceptor) : OkHttpClient =
         OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS) // 서버연결 10초
+            .readTimeout(15, TimeUnit.SECONDS)    // 응답데이터 15초
+            .callTimeout(20, TimeUnit.SECONDS)    // 전체 요청 응답 20초
             .addInterceptor(AppTokenInterceptor(BuildConfig.APP_TOKEN))
             .addInterceptor(logging)
             .build()
