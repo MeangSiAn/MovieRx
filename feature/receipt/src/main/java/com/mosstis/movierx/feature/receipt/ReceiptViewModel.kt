@@ -1,6 +1,5 @@
 package com.mosstis.movierx.feature.receipt
 
-import android.util.Log
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
@@ -10,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.time.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,8 +40,29 @@ class ReceiptViewModel @Inject constructor(
             is ReceiptContract.Action.SelectTime -> {
                 updateState { copy(selectedTime = action.time) }
             }
+            is ReceiptContract.Action.SelectItem -> {
+                updateState { copy(selectedMovieId = action.movieId) }
+            }
 
-            ReceiptContract.Action.GetPrescription -> getRecommendMovie()
+            ReceiptContract.Action.ResetReceipt -> {
+                updateState {
+                    copy(
+                        step = Step.STEP_QUESTION
+                    )
+                }
+            }
+
+            ReceiptContract.Action.ClickBtn -> {
+                when (uiState.value.step) {
+                    Step.STEP_QUESTION -> { // 문진표 작성
+                        getRecommendMovie()
+                    }
+                    Step.STEP_MAKING -> Unit   // 문진표 생성중
+                    Step.STEP_COMPLETE -> { // 문진표 생성 완료 -> 상세화면 이동
+
+                    }
+                }
+            }
         }
     }
 
@@ -70,12 +89,11 @@ class ReceiptViewModel @Inject constructor(
         updateState {
             copy(
                 isLoading = true,
-                step = Step.STEP_MAKING
+                step = Step.STEP_MAKING,
             )
         }
         launchCatching(
             onError = {
-                Log.d("testApp@@","$it")
             }
         ) {
             val request = RequestRecommendMovie(
@@ -101,6 +119,8 @@ class ReceiptViewModel @Inject constructor(
                         step = Step.STEP_COMPLETE,
                         issueNumber = createIssueNumber(),
                         issuedAt = formatIssuedAt(Date()),
+                        // 첫 번째 영화를 기본 선택. 결과가 비어 있으면 선택 없음
+                        selectedMovieId = data.movies.firstOrNull()?.id,
                     )
                 }
             }

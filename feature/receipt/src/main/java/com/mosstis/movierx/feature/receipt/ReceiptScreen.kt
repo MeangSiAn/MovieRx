@@ -70,9 +70,10 @@ fun ReceiptScreen(
                 }
 
                 ReceiptContract.Step.STEP_COMPLETE -> {
-                    val movies = remember(uiState.recommendMovies) {
-                        uiState.recommendMovies.mapIndexed { index, movie ->
-                            movie.toReceiptMovieUiModel(showReason = index == 0)
+                    // 선택한 영화가 바뀌면 처방 사유 표시 대상도 바뀌므로 key에 함께 넣는다.
+                    val movies = remember(uiState.recommendMovies, uiState.selectedMovieId) {
+                        uiState.recommendMovies.map { movie ->
+                            movie.toReceiptMovieUiModel(showReason = movie.id == uiState.selectedMovieId)
                         }
                     }
                     ReceiptComplete(
@@ -81,7 +82,8 @@ fun ReceiptScreen(
                         mood = uiState.selectedMood,
                         time = uiState.selectedTime,
                         movies = movies,
-                        onBackClick = {}, // TODO: 뒤로가기 Action
+                        onItemClick = { onAction(ReceiptContract.Action.SelectItem(it)) },
+                        onBackClick = { onAction(ReceiptContract.Action.ResetReceipt) },
                     )
                 }
 
@@ -89,18 +91,17 @@ fun ReceiptScreen(
         }
 
         val isMaking = uiState.step == ReceiptContract.Step.STEP_MAKING
+        val isComplete = uiState.step == ReceiptContract.Step.STEP_COMPLETE
         MovieButton(
             text = stringResource(
-                if (isMaking) R.string.receipt_making_button else R.string.receipt_prescribe,
+                if (isMaking) R.string.receipt_making_button
+                else {
+                    if(isComplete) R.string.receipt_prescribe_complete
+                    else R.string.receipt_prescribe
+                },
             ),
             onClick = {
-                when (uiState.step) {
-                    ReceiptContract.Step.STEP_QUESTION -> {
-                        onAction(ReceiptContract.Action.GetPrescription)
-                    }
-                    ReceiptContract.Step.STEP_MAKING -> Unit   // loading 상태라 클릭되지 않음
-                    ReceiptContract.Step.STEP_COMPLETE -> Unit // TODO: 처방 결과에서의 버튼 동작
-                }
+                onAction(ReceiptContract.Action.ClickBtn)
             },
             loading = isMaking,
             modifier = Modifier.padding(

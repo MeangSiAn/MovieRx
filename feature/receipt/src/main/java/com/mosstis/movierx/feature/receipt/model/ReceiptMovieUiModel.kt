@@ -12,7 +12,7 @@ data class ReceiptMovieUiModel(
     val year: String,            // 2018
     val rating: Float,           // 7.4
     val runtimeMinutes: Int,     // 103
-    val providerName: String,    // 넷플릭스
+    val providersName: List<String>,    // 넷플릭스
     val reason: String? = null,  // 처방 사유. 값이 있는 영화만 아래에 사유 블록을 펼쳐 보여준다
 )
 
@@ -28,6 +28,6 @@ fun RecommendMovie.toReceiptMovieUiModel(showReason: Boolean): ReceiptMovieUiMod
         year = year,
         rating = point,
         runtimeMinutes = runningTime,
-        providerName = ottList.firstOrNull()?.ottName.orEmpty(),
+        providersName = ottList.map { it.ottName }.toList(),
         reason = content.takeIf { showReason && it.isNotBlank() },
     )

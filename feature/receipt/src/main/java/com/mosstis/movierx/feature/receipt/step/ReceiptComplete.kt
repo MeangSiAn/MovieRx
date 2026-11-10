@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.receipt.step
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ internal fun ReceiptComplete(
     mood: ReceiptMood,
     time: ReceiptTime,
     movies: List<ReceiptMovieUiModel>,
+    onItemClick: (movieId: Int) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,7 +74,10 @@ internal fun ReceiptComplete(
             )
             PaperMovieColumnHeader()
             movies.forEach { movie ->
-                MovieRow(movie = movie)
+                MovieRow(
+                    movie = movie,
+                    onClick = { onItemClick(movie.id) },
+                )
                 if (movie.reason != null) {
                     MovieReason(reason = movie.reason)
                 }
@@ -115,10 +120,14 @@ private fun ResultTopBar(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun MovieRow(movie: ReceiptMovieUiModel) {
+private fun MovieRow(
+    movie: ReceiptMovieUiModel,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(vertical = MovieSpacing.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -158,23 +167,43 @@ private fun MovieRow(movie: ReceiptMovieUiModel) {
             modifier = Modifier.width(ColumnProviderWidth),
             contentAlignment = Alignment.CenterEnd,
         ) {
-            ProviderChip(name = movie.providerName)
+            ProviderChip(providers = movie.providersName)
         }
     }
 }
 
+/**
+ * 조제처 칩. 1곳이면 이름만, 여러 곳이면 두 줄로 "넷플릭스 / 외 2곳".
+ * 줄을 따로 그려서 이름이 길어 말줄임돼도 "외 N곳"은 항상 보인다. 볼 수 있는 곳이 없으면 그리지 않는다.
+ */
 @Composable
-private fun ProviderChip(name: String) {
-    Text(
-        text = name,
+private fun ProviderChip(providers: List<String>) {
+    val first = providers.firstOrNull() ?: return
+    val textStyle = MovieTheme.typography.smallText.copy(fontWeight = FontWeight.Bold)
+
+    Column(
         modifier = Modifier
             .clip(ProviderChipShape)
             .background(PaperText)
             .padding(horizontal = 6.dp, vertical = 2.dp),
-        style = MovieTheme.typography.smallText.copy(fontWeight = FontWeight.Bold),
-        color = PaperBg,
-        maxLines = 1,
-    )
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = first,
+            style = textStyle,
+            color = PaperBg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (providers.size > 1) {
+            Text(
+                text = stringResource(R.string.receipt_complete_provider_more, providers.size - 1),
+                style = textStyle,
+                color = PaperBg,
+                maxLines = 1,
+            )
+        }
+    }
 }
 
 /** 영화 아래 펼쳐지는 처방 사유. 포스터 오른쪽 텍스트 시작선에 맞춰 들여쓴다. */
@@ -217,12 +246,13 @@ private fun ReceiptCompletePreview() {
                     year = "2018",
                     rating = 7.4f,
                     runtimeMinutes = 103,
-                    providerName = "넷플릭스",
+                    providersName = listOf("넷플릭스","왓챠"),
                     reason = "큰 사건 없이 계절이 지나가고 밥 짓는 장면이 길어요. 집중하지 않아도 따라갈 수 있어요.",
                 ),
-                ReceiptMovieUiModel(2, "패딩턴 2", null, "2017", 7.2f, 103, "넷플릭스"),
-                ReceiptMovieUiModel(3, "카모메 식당", null, "2006", 7.6f, 102, "티빙"),
+                ReceiptMovieUiModel(2, "패딩턴 2", null, "2017", 7.2f, 103, listOf("넷플릭스")),
+                ReceiptMovieUiModel(3, "카모메 식당", null, "2006", 7.6f, 102, listOf("티빙")),
             ),
+            onItemClick = {},
             onBackClick = {},
             modifier = Modifier.padding(MovieSpacing.screenHorizontal),
         )
