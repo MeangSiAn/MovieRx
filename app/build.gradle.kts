@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":feature:splash"))
     implementation(project(":feature:ottselect"))
     implementation(project(":feature:receipt"))
+    implementation(project(":feature:detail"))
 
     implementation(project(":data:system"))
     implementation(project(":data:provider"))

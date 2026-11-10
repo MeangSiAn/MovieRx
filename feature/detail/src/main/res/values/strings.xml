@@ -1,0 +1,9 @@
+<resources>
+    <string name="detail_back">뒤로가기</string>
+    <string name="detail_watched">이미 봤어요</string>
+    <string name="detail_more">더보기</string>
+    <string name="detail_fold">접기</string>
+    <string name="detail_where_to_watch">볼 수 있는 곳</string>
+    <string name="detail_watch_link">%1$s 시청 링크 열기</string>
+    <string name="detail_meta">%1$s · %2$s · %3$d분 · 평점 %4$.1f</string>
+</resources>
