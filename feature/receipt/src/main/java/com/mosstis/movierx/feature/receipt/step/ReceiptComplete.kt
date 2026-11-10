@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +43,7 @@ private val PosterWidth = 30.dp
 private val PosterHeight = 44.dp
 private val PosterShape = RoundedCornerShape(2.dp)
 private val ProviderChipShape = RoundedCornerShape(4.dp)
+private val EmptyBackButtonShape = RoundedCornerShape(6.dp)
 
 /** 처방 step3: 조제가 끝난 처방전(추천 영화 목록) 화면. */
 @Composable
@@ -73,21 +75,26 @@ internal fun ReceiptComplete(
                 value = stringResource(mood.directionRes),
             )
             PaperMovieColumnHeader()
-            movies.forEach { movie ->
-                MovieRow(
-                    movie = movie,
-                    onClick = { onItemClick(movie.id) },
-                )
-                if (movie.reason != null) {
-                    MovieReason(reason = movie.reason)
+            if(movies.isEmpty()) {
+                ReceiptEmptyView(onBackClick = onBackClick)
+            } else {
+                movies.forEach { movie ->
+                    MovieRow(
+                        movie = movie,
+                        onClick = { onItemClick(movie.id) },
+                    )
+                    if (movie.reason != null) {
+                        MovieReason(reason = movie.reason)
+                    }
+                    PaperDivider()
                 }
-                PaperDivider()
+                PaperLabelRow(
+                    label = stringResource(R.string.receipt_complete_usage),
+                    value = stringResource(R.string.receipt_complete_usage_value),
+                    showDivider = false,
+                )
             }
-            PaperLabelRow(
-                label = stringResource(R.string.receipt_complete_usage),
-                value = stringResource(R.string.receipt_complete_usage_value),
-                showDivider = false,
-            )
+
         }
     }
 }
@@ -225,6 +232,70 @@ private fun MovieReason(reason: String) {
             text = reason,
             style = MovieTheme.typography.body,
             color = PaperText,
+        )
+    }
+}
+
+/** 조회된 영화가 없는 경우 사용할 화면. 처방전 종이 안에 들어가므로 종이 색(PaperText/PaperSubText)을 쓴다. **/
+@Composable
+fun ReceiptEmptyView(
+    modifier: Modifier = Modifier,
+    onBackClick: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = MovieSpacing.space32),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = painterResource(DesignSystemR.drawable.ic_tab_prescription),
+            contentDescription = null, // 아래 문구가 내용을 설명하므로 장식용
+            modifier = Modifier.size(32.dp),
+            tint = PaperSubText,
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space12))
+        Text(
+            text = stringResource(R.string.receipt_empty_title),
+            style = MovieTheme.typography.body.copy(fontWeight = FontWeight.Bold),
+            color = PaperText,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space4))
+        Text(
+            text = stringResource(R.string.receipt_empty_description),
+            style = MovieTheme.typography.smallText,
+            color = PaperSubText,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space16))
+        // 조건을 바꾸러 문진표로 돌아가는 작은 버튼. 종이 위라 조제처 칩과 같은 진한 배경 + 밝은 글자로 맞춘다.
+        Text(
+            text = stringResource(R.string.receipt_empty_back),
+            modifier = Modifier
+                .clip(EmptyBackButtonShape)
+                .background(PaperText)
+                .clickable(role = Role.Button, onClick = onBackClick)
+                .padding(horizontal = MovieSpacing.space12, vertical = 6.dp),
+            style = MovieTheme.typography.smallText.copy(fontWeight = FontWeight.Bold),
+            color = PaperBg,
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0A0B0D)
+@Composable
+private fun ReceiptCompleteEmptyPreview() {
+    MovieTheme {
+        ReceiptComplete(
+            issueNumber = "1103-0042",
+            issuedAt = "2026. 11. 03. 21:42",
+            mood = ReceiptMood.TIRED,
+            time = ReceiptTime.WITHIN_100,
+            movies = emptyList(),
+            onItemClick = {},
+            onBackClick = {},
+            modifier = Modifier.padding(MovieSpacing.screenHorizontal),
         )
     }
 }

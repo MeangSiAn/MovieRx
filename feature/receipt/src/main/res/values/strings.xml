@@ -30,6 +30,9 @@
     <string name="receipt_complete_reason">처방 사유</string>
     <string name="receipt_complete_usage">용법</string>
     <string name="receipt_complete_usage_value">오늘 밤 한 편. 끌리는 것부터 보세요.</string>
+    <string name="receipt_empty_title">오늘 처방받을 영화가 없어요.</string>
+    <string name="receipt_empty_description">다른 조건으로 검색해 주세요.</string>
+    <string name="receipt_empty_back">돌아가기</string>
 
     <!-- 문진표 2번 질문: 볼 수 있는 시간 -->
     <string name="receipt_time_within_100">100분 이내</string>
