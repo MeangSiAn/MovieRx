@@ -54,6 +54,7 @@ fun AppNavHost(
             entry<OttSelect> {
                 OttSelectRoute(
                     onNavigateToReceipt = { backStack.replaceAll(Receipt) },
+                    onExit = onExit,
                 )
             }
             entry<Receipt> {

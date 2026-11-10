@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mosstis.movierx.core.designsystem.component.MovieAlertDialog
 import com.mosstis.movierx.core.designsystem.component.MovieButton
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
@@ -25,6 +26,7 @@ import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 fun OttSelectScreen(
     uiState: OttSelectContract.State,
     onAction: (OttSelectContract.Action) -> Unit,
+    onExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -96,6 +98,16 @@ fun OttSelectScreen(
             modifier = Modifier.padding(MovieSpacing.screenHorizontal),
         )
     }
+
+    uiState.loadErrorMessageRes?.let { messageRes ->
+        MovieAlertDialog(
+            message = stringResource(messageRes),
+            confirmText = stringResource(R.string.ott_select_retry),
+            onConfirm = { onAction(OttSelectContract.Action.RetryLoad) },
+            dismissText = stringResource(R.string.ott_select_cancel),
+            onDismiss = onExit, // 취소 → 앱 종료
+        )
+    }
 }
 
 
@@ -107,6 +119,7 @@ private fun OttSelectScreenPreview() {
         OttSelectScreen(
             uiState = OttSelectContract.State(isLoading = false),
             onAction = {},
+            onExit = {},
         )
     }
 }

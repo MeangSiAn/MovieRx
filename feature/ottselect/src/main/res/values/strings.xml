@@ -5,5 +5,7 @@
     <string name="ott_select_change_info">나중에 MY에서 바꿀 수 있어요.</string>
     <string name="ott_select_movie_btn_no_select">선택 없이 모두 처방받기</string>
     <string name="ott_select_movie_btn">%1$d개 선택 완료</string>
+    <string name="ott_select_retry">다시 시도</string>
+    <string name="ott_select_cancel">취소</string>
 
 </resources>

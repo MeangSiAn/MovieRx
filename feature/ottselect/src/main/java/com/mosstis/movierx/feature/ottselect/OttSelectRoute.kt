@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun OttSelectRoute(
     onNavigateToReceipt: () -> Unit,
+    onExit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OttSelectViewModel = hiltViewModel(),
 ) {
@@ -27,6 +28,7 @@ fun OttSelectRoute(
     OttSelectScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
+        onExit = onExit,
         modifier = modifier,
     )
 }

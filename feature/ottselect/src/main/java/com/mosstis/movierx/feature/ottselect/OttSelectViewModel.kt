@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.ottselect
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
+import com.mosstis.movierx.core.presentation.error.messageRes
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -21,11 +22,13 @@ class OttSelectViewModel @Inject constructor(
         getProviderData()
     }
 
+    /** OTT 목록을 가져온다. 실패하면 다시 시도 알럿을 띄운다. **/
     private fun getProviderData() {
-        updateState { copy(isLoading = false) }
+        updateState { copy(isLoading = true, loadErrorMessageRes = null) }
         launchCatching(
-            onError = {
-                updateState { copy(isLoading = false) }
+            onError = { error ->
+                // 알럿은 닫을 때까지 유지돼야 해서 Effect가 아닌 State로 표현한다.
+                updateState { copy(isLoading = false, loadErrorMessageRes = error.messageRes()) }
             }
         ) {
             val result = repository.getProviders()
@@ -45,6 +48,9 @@ class OttSelectViewModel @Inject constructor(
             }
             OttSelectContract.Action.SaveOtt -> {
                 saveOttData()
+            }
+            OttSelectContract.Action.RetryLoad -> {
+                getProviderData()
             }
         }
     }
