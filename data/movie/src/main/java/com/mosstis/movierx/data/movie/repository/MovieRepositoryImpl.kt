@@ -3,6 +3,7 @@ package com.mosstis.movierx.data.movie.repository
 import com.mosstis.movierx.core.network.MovieApi
 import com.mosstis.movierx.core.network.safeApiCall
 import com.mosstis.movierx.data.movie.mapper.toDomain
+import com.mosstis.movierx.domain.movie.model.MovieDetail
 import com.mosstis.movierx.domain.movie.model.RecommendMovieData
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
@@ -23,5 +24,11 @@ class MovieRepositoryImpl @Inject constructor(
                 maxRuntime = req.maxRuntime,
             )
         }.toDomain()
+    }
+
+    override suspend fun getMovieDetail(movieId: Int): MovieDetail {
+        return safeApiCall {
+            movieApi.getMovieDetail(movieId).toDomain()
+        }
     }
 }
