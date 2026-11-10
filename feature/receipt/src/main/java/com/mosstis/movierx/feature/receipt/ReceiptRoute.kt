@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -15,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun ReceiptRoute(
+    onNavigateToDetail: (movieId : Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReceiptViewModel = hiltViewModel(),
 ) {
@@ -22,6 +24,8 @@ fun ReceiptRoute(
     val context = LocalContext.current     // Toast 표시용
     val resources = LocalResources.current // 문자열 조회용 (Configuration 변경 시 갱신됨)
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    val currentOnNavigateToDetail by rememberUpdatedState(onNavigateToDetail)
 
     // 일회성 이벤트(Effect)는 화면이 STARTED일 때만 수집한다.
     LaunchedEffect(viewModel, lifecycleOwner) {
@@ -31,10 +35,16 @@ fun ReceiptRoute(
                     is ReceiptContract.Effect.ShowError -> {
                         Toast.makeText(context, resources.getString(effect.messageRes), Toast.LENGTH_SHORT).show()
                     }
+
+                    is ReceiptContract.Effect.NavigateToDetail -> {
+                        currentOnNavigateToDetail(effect.movieId)
+                    }
                 }
             }
         }
     }
+
+
 
     ReceiptScreen(
         uiState = uiState,

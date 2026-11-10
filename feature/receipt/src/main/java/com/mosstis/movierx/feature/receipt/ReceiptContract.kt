@@ -42,5 +42,6 @@ object ReceiptContract {
 
     sealed interface Effect : UiEffect {
         data class ShowError(@StringRes val messageRes: Int) : Effect // 에러 Toast
+        data class NavigateToDetail(val movieId: Int) : Effect // 영화 상세 화면 이동
     }
 }

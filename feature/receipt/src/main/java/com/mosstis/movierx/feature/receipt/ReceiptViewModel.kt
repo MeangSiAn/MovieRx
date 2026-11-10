@@ -60,7 +60,9 @@ class ReceiptViewModel @Inject constructor(
                     }
                     Step.STEP_MAKING -> Unit   // 문진표 생성중
                     Step.STEP_COMPLETE -> { // 문진표 생성 완료 -> 상세화면 이동
-
+                        currentState.selectedMovieId?.let {
+                            sendEffect(ReceiptContract.Effect.NavigateToDetail(it))
+                        }
                     }
                 }
             }

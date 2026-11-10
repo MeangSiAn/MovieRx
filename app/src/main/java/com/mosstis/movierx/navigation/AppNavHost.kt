@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.mosstis.movierx.feature.detail.DetailRoute
 import com.mosstis.movierx.feature.ottselect.OttSelectRoute
 import com.mosstis.movierx.feature.receipt.ReceiptRoute
 import com.mosstis.movierx.feature.splash.SplashRoute
@@ -21,6 +22,10 @@ data object OttSelect : NavKey
 
 @Serializable
 data object Receipt : NavKey
+@Serializable
+data class Detail(
+    val movieId : Int
+) : NavKey
 
 /** 이전 화면으로 돌아갈 수 없게 백스택을 [key] 하나로 교체한다. (Splash → OttSelect → Receipt 단방향 흐름) */
 private fun MutableList<NavKey>.replaceAll(key: NavKey) {
@@ -58,7 +63,14 @@ fun AppNavHost(
                 )
             }
             entry<Receipt> {
-                ReceiptRoute()
+                ReceiptRoute(
+                    onNavigateToDetail = { backStack.add(Detail(it)) }
+                )
+            }
+            entry<Detail> {
+                DetailRoute(
+                    movieId = it.movieId
+                )
             }
         },
     )
