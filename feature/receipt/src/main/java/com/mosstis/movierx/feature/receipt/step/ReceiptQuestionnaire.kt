@@ -2,7 +2,6 @@ package com.mosstis.movierx.feature.receipt.step
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,10 +27,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.receipt.R
@@ -41,6 +42,10 @@ private const val MOOD_COLUMN_COUNT = 3
 private val CardShape = RoundedCornerShape(12.dp)
 private val BoxShape = RoundedCornerShape(10.dp)
 private val SegmentShape = RoundedCornerShape(8.dp)
+
+// 기분 카드: 위아래 여백(12+12) + 점(8) + 간격(12) + 라벨 한 줄. 글자 크기를 키운 기기까지 고려해 넉넉히 잡는다.
+private val MoodCardHeight = 72.dp
+private val MoodLabelMinFontSize = 11.sp // 라벨 자동 축소의 하한. 이보다 작으면 읽기 어렵다.
 
 /** 문진표 step1: 기분과 볼 수 있는 시간을 고르는 화면. */
 @Composable
@@ -174,6 +179,8 @@ private fun MoodCard(
 
     Column(
         modifier = modifier
+            // 6개 카드가 라벨 길이와 상관없이 같은 크기가 되도록 높이를 고정한다. (폭은 MoodGrid의 weight로 같음)
+            .height(MoodCardHeight)
             .clip(CardShape)
             .background(if (isSelected) colors.selectedBg else colors.cardBg)
             .then(borderModifier)
@@ -190,12 +197,17 @@ private fun MoodCard(
                 .background(mood.color, CircleShape),
         )
         Spacer(modifier = Modifier.height(MovieSpacing.space12))
-        Text(
+        // 시스템 글자 크기를 키운 기기에서는 4글자 라벨이 카드 폭을 넘는다.
+        // 말줄임(…)을 쓰면 라벨이 잘리고, … 문자가 다른 폰트로 그려져 그 카드만 줄 높이가 커지는 문제도 있었다.
+        // 그래서 말줄임 대신, 남는 공간에 맞게 글자 크기를 단계적으로 줄여(autoSize) 라벨 전체를 보여준다.
+        BasicText(
             text = stringResource(mood.labelRes),
-            style = MovieTheme.typography.sectionTitle,
-            color = colors.white,
+            style = MovieTheme.typography.sectionTitle.copy(color = colors.white),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = MoodLabelMinFontSize,
+                maxFontSize = MovieTheme.typography.sectionTitle.fontSize,
+            ),
         )
     }
 }
