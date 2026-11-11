@@ -2,6 +2,7 @@ package com.mosstis.movierx.data.movie.mapper
 
 import com.mosstis.movierx.core.network.model.MovieDetailResponse
 import com.mosstis.movierx.core.network.model.MovieGenreResponse
+import com.mosstis.movierx.core.network.model.MovieOttResponse
 import com.mosstis.movierx.core.network.model.MoviePersonResponse
 import com.mosstis.movierx.core.network.model.MovieProvidersResponse
 import com.mosstis.movierx.domain.movie.model.MovieAttribution
@@ -9,6 +10,7 @@ import com.mosstis.movierx.domain.movie.model.MovieDetail
 import com.mosstis.movierx.domain.movie.model.MovieGenre
 import com.mosstis.movierx.domain.movie.model.MoviePerson
 import com.mosstis.movierx.domain.movie.model.MovieProviders
+import com.mosstis.movierx.domain.movie.model.Otts
 
 /** DTO에서 비어 있을 수 있는 값은 domain이 non-null이라 기본값으로 채운다. */
 internal fun MovieDetailResponse.toDomain() : MovieDetail {
@@ -26,6 +28,7 @@ internal fun MovieDetailResponse.toDomain() : MovieDetail {
         poster = this.poster.orEmpty(),
         backdrop = this.backdrop.orEmpty(),
         genres = this.genres.map { it.toDomain() },
+        otts = this.ottList.map { it.toDomain() },
         directors = this.directors.map { it.toDomain() },
         cast = this.cast.map { it.toDomain() },
         providers = this.providers?.toDomain() ?: MovieProviders(
@@ -50,6 +53,15 @@ internal fun MovieGenreResponse.toDomain() : MovieGenre {
     )
 }
 
+internal fun MovieOttResponse.toDomain() : Otts {
+    return Otts(
+        id = this.id,
+        name = this.nameKo,
+        nameEn = this.nameEn,
+        logoImg = this.logo
+    )
+}
+
 internal fun MoviePersonResponse.toDomain() : MoviePerson {
     return MoviePerson(
         id = this.id,
@@ -59,7 +71,6 @@ internal fun MoviePersonResponse.toDomain() : MoviePerson {
     )
 }
 
-// OTT 한 개는 MovieMapper.kt의 MovieOttResponse.toDomain()을 재사용한다.
 internal fun MovieProvidersResponse.toDomain() : MovieProviders {
     return MovieProviders(
         flatrate = this.flatrate.map { it.toDomain() },

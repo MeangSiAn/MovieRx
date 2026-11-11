@@ -12,11 +12,5 @@ data class RecommendMovie(
     val point : Float,
     val runningTime : Int,
     val smallPoster : String,
-    val ottList : List<RecommendOtt>
-)
-
-data class RecommendOtt(
-    val id : Int,
-    val ottName : String,
-    val logoImg : String
+    val ottList : List<Otts>
 )

@@ -28,6 +28,6 @@ fun RecommendMovie.toReceiptMovieUiModel(showReason: Boolean): ReceiptMovieUiMod
         year = year,
         rating = point,
         runtimeMinutes = runningTime,
-        providersName = ottList.map { it.ottName }.toList(),
+        providersName = ottList.map { it.name }.toList(),
         reason = content.takeIf { showReason && it.isNotBlank() },
     )

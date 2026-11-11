@@ -1,11 +1,9 @@
 package com.mosstis.movierx.data.movie.mapper
 
-import com.mosstis.movierx.core.network.model.MovieOttResponse
 import com.mosstis.movierx.core.network.model.RandomMovieData
 import com.mosstis.movierx.core.network.model.RandomMovieResponse
 import com.mosstis.movierx.domain.movie.model.RecommendMovie
 import com.mosstis.movierx.domain.movie.model.RecommendMovieData
-import com.mosstis.movierx.domain.movie.model.RecommendOtt
 
 internal fun RandomMovieResponse.toDomain() : RecommendMovieData {
     return RecommendMovieData(
@@ -26,13 +24,5 @@ internal fun RandomMovieData.toDomain() : RecommendMovie {
         runningTime = this.runtime ?: 0,
         smallPoster = posterSmall ?: "",
         ottList = this.ottList.map { it.toDomain() }
-    )
-}
-
-internal fun MovieOttResponse.toDomain() : RecommendOtt {
-    return RecommendOtt(
-        id = this.id,
-        ottName = this.nameKo,
-        logoImg = this.logo
     )
 }
