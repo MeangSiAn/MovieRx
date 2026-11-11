@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 object MovieSpacing {
 
     // 기본 단위
+    val space2 = 2.dp
     val space4 = 4.dp
     val space8 = 8.dp
     val space12 = 12.dp
