@@ -69,7 +69,8 @@ fun AppNavHost(
             }
             entry<Detail> {
                 DetailRoute(
-                    movieId = it.movieId
+                    movieId = it.movieId,
+                    onBack = { backStack.removeLastOrNull() }
                 )
             }
         },

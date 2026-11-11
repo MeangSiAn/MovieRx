@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun DetailRoute(
     movieId: Int,
+    onBack : () -> Unit,
     modifier: Modifier = Modifier,
     // 기본값에서 movieId를 쓰므로 movieId가 viewModel보다 앞에 선언돼야 한다.
     viewModel: DetailViewModel = hiltViewModel<DetailViewModel, DetailViewModel.Factory>(
@@ -20,6 +21,7 @@ fun DetailRoute(
     DetailScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
+        onBackClick = onBack,
         modifier = modifier,
     )
 }
