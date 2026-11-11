@@ -9,7 +9,10 @@ object DetailContract {
 
     sealed interface State : UiState {
         data object Loading : State
-        data class Success(val movie: MovieDetail) : State
+        data class Success(
+            val movie: MovieDetail,
+            val userOtts : Set<String> = emptySet()
+        ) : State
         data object Failed : State
     }
 

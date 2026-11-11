@@ -2,16 +2,19 @@ package com.mosstis.movierx.feature.detail
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
+import com.mosstis.movierx.domain.provider.repository.ProviderRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 
 //@AssistedInject로 만드는 ViewModel은 Hilt가 혼자 생성할 수 없음
 @HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
 class DetailViewModel @AssistedInject constructor(
     @Assisted private val movieId : Int,
-    private val movieRepository : MovieRepository
+    private val movieRepository : MovieRepository,
+    private val providerRepository : ProviderRepository
 ) :
     BaseViewModel<
         DetailContract.State,
@@ -44,8 +47,9 @@ class DetailViewModel @AssistedInject constructor(
         launchCatching(
             onError = { updateState { DetailContract.State.Failed } },
         ) {
+            val subscribeOtt = providerRepository.getDataStoreProvider() // 사용자 구독 정보부터 먼저 가져오자
             val result = movieRepository.getMovieDetail(movieId)
-            updateState { DetailContract.State.Success(result) }
+            updateState { DetailContract.State.Success(movie = result, userOtts = subscribeOtt) }
         }
     }
 }

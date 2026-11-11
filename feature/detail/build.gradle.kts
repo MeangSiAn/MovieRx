@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":core:designsystem"))
 
     implementation(project(":domain:movie"))
+    implementation(project(":domain:provider"))
 
     implementation(platform(libs.androidx.compose.bom))
 
