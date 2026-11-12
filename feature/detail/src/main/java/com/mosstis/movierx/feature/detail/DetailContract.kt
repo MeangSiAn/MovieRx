@@ -19,7 +19,10 @@ object DetailContract {
 
     sealed interface Action : UiAction {
         data object GetMoveDetail : Action
+        data object GoLink : Action // 링크 열기
     }
 
-    sealed interface Effect : UiEffect
+    sealed interface Effect : UiEffect {
+        data class OpenUrl(val url : String) : Effect
+    }
 }

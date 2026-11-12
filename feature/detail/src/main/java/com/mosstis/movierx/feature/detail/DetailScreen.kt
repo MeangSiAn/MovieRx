@@ -91,7 +91,7 @@ fun DetailScreen(
                 directorList = uiState.movie.directors.toUiModels(),
                 castList = uiState.movie.cast.toUiModels(),
                 watchLinkProviderName = "",
-                onWatchLinkClick = {},
+                onWatchLinkClick = { onAction(DetailContract.Action.GoLink) },
                 onBackClick = onBackClick,
                 modifier = modifier,
             )

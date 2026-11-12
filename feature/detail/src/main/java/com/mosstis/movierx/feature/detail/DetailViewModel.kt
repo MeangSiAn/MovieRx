@@ -39,6 +39,12 @@ class DetailViewModel @AssistedInject constructor(
             DetailContract.Action.GetMoveDetail -> {
                 getMoveDetail()
             }
+
+            DetailContract.Action.GoLink -> {
+                if(currentState as? DetailContract.State.Success != null) {
+                    sendEffect(DetailContract.Effect.OpenUrl((currentState as DetailContract.State.Success).movie.watchLink))
+                }
+            }
         }
     }
 
