@@ -1,5 +1,6 @@
 package com.mosstis.movierx.core.network.di
 
+import android.util.Log
 import java.util.concurrent.*
 import com.mosstis.movierx.core.network.AppTokenInterceptor
 import com.mosstis.movierx.core.network.BuildConfig
@@ -30,7 +31,10 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().apply {
+        HttpLoggingInterceptor { message ->
+            // Logcat은 한 건당 약 4KB(바이트)까지만 남긴다. 한글은 3바이트라 1000글자씩 나눠 찍는다.
+            message.chunked(LOG_CHUNK_SIZE).forEach { Log.d(LOG_TAG, it) }
+        }.apply {
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BODY
             } else {
@@ -68,4 +72,6 @@ internal object NetworkModule {
     fun provideMovieApi(retrofit: Retrofit) : MovieApi = retrofit.create()
 
     private const val JSON_MEDIA_TYPE = "application/json"
+    private const val LOG_TAG = "OkHttp"
+    private const val LOG_CHUNK_SIZE = 1000
 }
