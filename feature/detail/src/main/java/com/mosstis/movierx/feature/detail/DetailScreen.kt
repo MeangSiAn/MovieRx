@@ -88,6 +88,7 @@ fun DetailScreen(
                 onWatchedClick = {},
                 overview = uiState.movie.content,
                 providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet()),
+                directorList = uiState.movie.directors.toUiModels(),
                 castList = uiState.movie.cast.toUiModels(),
                 watchLinkProviderName = "",
                 onWatchLinkClick = {},
@@ -108,6 +109,7 @@ internal fun DetailContent(
     onWatchedClick: () -> Unit,
     overview: String,                             // 줄거리
     providers: List<DetailWatchProviderUiModel>,  // 볼 수 있는 곳
+    directorList : List<DetailCastUiModel>,        // 감독진
     castList : List<DetailCastUiModel>,           // 출연진
     watchLinkProviderName: String,                // 하단 버튼 "넷플릭스 시청 링크 열기"
     onWatchLinkClick: () -> Unit,
@@ -175,10 +177,9 @@ internal fun DetailContent(
                     Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
                     WatchProviderList(providers = providers)
                     Spacer(modifier = Modifier.height(MovieSpacing.space16))
-                    CastListView(castList = castList)
-                    Box(modifier = Modifier
-                        .fillMaxWidth()
-                        .height(600.dp)) // TODO: 스크롤 확인용 — 확인 후 삭제
+                    DirectorView(directors = directorList)
+                    Spacer(modifier = Modifier.height(MovieSpacing.space16))
+                    CastListView(humanList = castList, titleText = stringResource(R.string.detail_cast_title))
                 }
             }
 
@@ -404,19 +405,25 @@ private fun WatchProviderList(providers: List<DetailWatchProviderUiModel>) {
         }
     }
 }
+/** 감독 정보 **/
+@Composable
+fun DirectorView(modifier: Modifier = Modifier, directors : List<DetailCastUiModel>) {
+    CastListView(humanList = directors, titleText = stringResource(R.string.detail_director_title))
+}
 
 /** 출연진 정보 **/
 @Composable
 fun CastListView(
     modifier: Modifier = Modifier,
-    castList : List<DetailCastUiModel>
+    titleText: String,
+    humanList : List<DetailCastUiModel>
 ) {
     // 펼침 여부는 화면 안에서만 쓰는 UI 상태라 rememberSaveable로 둔다(회전해도 유지).
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val visibleCast = if (isExpanded) castList else castList.take(CAST_COLLAPSED_COUNT)
+    val visibleCast = if (isExpanded) humanList else humanList.take(CAST_COLLAPSED_COUNT)
 
     Text(
-        text = stringResource(R.string.detail_cast_title),
+        text = titleText,
         style = MovieTheme.typography.body,
         color = MovieTheme.colors.subText,
     )
@@ -463,7 +470,7 @@ fun CastListView(
             }
         }
     }
-    if (castList.size > CAST_COLLAPSED_COUNT) {
+    if (humanList.size > CAST_COLLAPSED_COUNT) {
         Spacer(modifier = Modifier.height(MovieSpacing.space4))
         Text(
             text = stringResource(if (isExpanded) R.string.detail_fold else R.string.detail_more),
@@ -489,6 +496,11 @@ private fun DetailContentPreview() {
                 DetailWatchProviderUiModel(1, "넷플릭스", isSubscribed = true, imgLogo = ""),
                 DetailWatchProviderUiModel(2, "왓챠", isSubscribed = false, imgLogo = ""),
                 DetailWatchProviderUiModel(3, "쿠팡플레이", isSubscribed = false, imgLogo = ""),
+            ),
+            directorList = listOf(
+                DetailCastUiModel(1, "손흥민", "축구선수 역", ""),
+                DetailCastUiModel(1, "박지성", "축구선수 역", ""),
+                DetailCastUiModel(1, "차범근", "축구선수 역", ""),
             ),
             castList = listOf(
                 DetailCastUiModel(1, "손흥민", "축구선수 역", ""),

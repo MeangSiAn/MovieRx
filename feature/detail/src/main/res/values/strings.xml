@@ -4,6 +4,7 @@
     <string name="detail_more">더보기</string>
     <string name="detail_fold">접기</string>
     <string name="detail_where_to_watch">볼 수 있는 곳</string>
+    <string name="detail_director_title">감독</string>
     <string name="detail_cast_title">출연진</string>
     <string name="detail_watch_link">%1$s 시청 링크 열기</string>
     <string name="detail_meta">%1$s · %2$s · %3$d분 · 평점 %4$.1f</string>
