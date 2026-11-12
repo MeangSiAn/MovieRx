@@ -179,7 +179,7 @@ private fun MoodCard(
 
     Column(
         modifier = modifier
-            // 6개 카드가 라벨 길이와 상관없이 같은 크기가 되도록 높이를 고정한다. (폭은 MoodGrid의 weight로 같음)
+            // 카드들이 라벨 길이와 상관없이 같은 크기가 되도록 높이를 고정한다. (폭은 MoodGrid의 weight로 같음)
             .height(MoodCardHeight)
             .clip(CardShape)
             .background(if (isSelected) colors.selectedBg else colors.cardBg)

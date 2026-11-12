@@ -1,7 +1,7 @@
 <resources>
     <string name="receipt_title">문진표</string>
     <string name="receipt_history">지난 처방</string>
-    <string name="receipt_mood_title">지금 기분에 가장 가까운 것</string>
+    <string name="receipt_mood_title">처방받고 싶은 종류</string>
     <string name="receipt_time_title">오늘 볼 수 있는 시간</string>
     <string name="receipt_prescribe">처방받기</string>
     <string name="receipt_prescribe_complete">선택 영화 상세정보</string>
@@ -39,25 +39,34 @@
     <string name="receipt_time_within_120">2시간 이내</string>
     <string name="receipt_time_any">상관없음</string>
 
-    <!-- 문진표 1번 질문: 기분 -->
-    <string name="receipt_mood_tired">지쳤어요</string>
-    <string name="receipt_mood_tired_desc">머리 비우고 볼 수 있는 따뜻한 영화를 골라요</string>
-    <string name="receipt_mood_gloomy">울적해요</string>
-    <string name="receipt_mood_gloomy_desc">마음을 토닥여 줄 잔잔한 영화를 골라요</string>
-    <string name="receipt_mood_anxious">불안해요</string>
-    <string name="receipt_mood_anxious_desc">걱정을 잊고 웃을 수 있는 가벼운 영화를 골라요</string>
-    <string name="receipt_mood_excited">설레요</string>
-    <string name="receipt_mood_excited_desc">설렘을 이어 갈 낭만적인 영화를 골라요</string>
-    <string name="receipt_mood_frustrated">답답해요</string>
-    <string name="receipt_mood_frustrated_desc">속이 뻥 뚫리는 시원한 영화를 골라요</string>
-    <string name="receipt_mood_bored">심심해요</string>
-    <string name="receipt_mood_bored_desc">눈을 뗄 수 없는 몰입감 있는 영화를 골라요</string>
+    <!-- 문진표 1번 질문: 처방받고 싶은 종류 -->
+    <string name="receipt_mood_tired">코미디</string>
+    <string name="receipt_mood_tired_desc">아무 생각 없이 웃을 수 있는 코미디를 골라요</string>
+    <string name="receipt_mood_gloomy">멜로</string>
+    <string name="receipt_mood_gloomy_desc">마음을 따뜻하게 채워 줄 로맨스를 골라요</string>
+    <string name="receipt_mood_anxious">공포</string>
+    <string name="receipt_mood_anxious_desc">불안을 더 큰 긴장으로 덮어 줄 공포·스릴러를 골라요</string>
+    <string name="receipt_mood_excited">애니</string>
+    <string name="receipt_mood_excited_desc">두근거림을 이어 갈 애니메이션을 골라요</string>
+    <string name="receipt_mood_frustrated">판타지</string>
+    <string name="receipt_mood_frustrated_desc">현실을 잠시 벗어날 판타지·SF를 골라요</string>
+    <string name="receipt_mood_bored">액션</string>
+    <string name="receipt_mood_bored_desc">눈을 뗄 수 없는 화끈한 액션을 골라요</string>
+    <string name="receipt_mood_history">역사</string>
+    <string name="receipt_mood_history_desc">그날의 이야기를 따라가는 역사·전쟁 영화를 골라요</string>
+    <string name="receipt_mood_documentary">다큐</string>
+    <string name="receipt_mood_documentary_desc">진짜 세상을 들여다보는 다큐멘터리를 골라요</string>
+    <string name="receipt_mood_random">랜덤</string>
+    <string name="receipt_mood_random_desc">장르 상관없이 오늘의 영화를 골라요</string>
 
-    <!-- 처방 결과 '처방 방향' (기분별) -->
-    <string name="receipt_mood_tired_direction">머리 비우고 볼 수 있는 따뜻한 영화</string>
-    <string name="receipt_mood_gloomy_direction">마음을 토닥여 줄 잔잔한 영화</string>
-    <string name="receipt_mood_anxious_direction">걱정을 잊고 웃을 수 있는 가벼운 영화</string>
-    <string name="receipt_mood_excited_direction">설렘을 이어 갈 낭만적인 영화</string>
-    <string name="receipt_mood_frustrated_direction">속이 뻥 뚫리는 시원한 영화</string>
-    <string name="receipt_mood_bored_direction">눈을 뗄 수 없는 몰입감 있는 영화</string>
+    <!-- 처방 결과 '처방 방향' (종류별) -->
+    <string name="receipt_mood_tired_direction">아무 생각 없이 웃을 수 있는 코미디</string>
+    <string name="receipt_mood_gloomy_direction">마음을 따뜻하게 채워 줄 로맨스</string>
+    <string name="receipt_mood_anxious_direction">불안을 긴장감으로 덮어 줄 공포·스릴러</string>
+    <string name="receipt_mood_excited_direction">두근거림을 이어 갈 애니메이션</string>
+    <string name="receipt_mood_frustrated_direction">현실을 잠시 벗어날 판타지·SF</string>
+    <string name="receipt_mood_bored_direction">눈을 뗄 수 없는 화끈한 액션</string>
+    <string name="receipt_mood_history_direction">그날의 이야기를 따라가는 역사·전쟁 영화</string>
+    <string name="receipt_mood_documentary_direction">진짜 세상을 들여다보는 다큐멘터리</string>
+    <string name="receipt_mood_random_direction">장르 상관없이 고른 오늘의 영화</string>
 </resources>
