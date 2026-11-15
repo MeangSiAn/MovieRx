@@ -57,6 +57,10 @@ fun ReceiptScreen(
                     ReceiptQuestionnaire(
                         selectedMood = uiState.selectedMood,
                         onMoodClick = { onAction(ReceiptContract.Action.SelectMood(it)) },
+                        selectedPeriod = uiState.selectedPeriod,
+                        onPeriodClick = { onAction(ReceiptContract.Action.SelectPeriod(it)) },
+                        selectedNation = uiState.selectedNation,
+                        onNationClick = { onAction(ReceiptContract.Action.SelectNation(it)) },
                         selectedTime = uiState.selectedTime,
                         onTimeClick = { onAction(ReceiptContract.Action.SelectTime(it)) },
                         onHistoryClick = {},

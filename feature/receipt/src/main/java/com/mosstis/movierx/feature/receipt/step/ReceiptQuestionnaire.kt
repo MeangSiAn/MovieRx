@@ -35,6 +35,8 @@ import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.receipt.R
 import com.mosstis.movierx.feature.receipt.model.ReceiptMood
+import com.mosstis.movierx.feature.receipt.model.ReceiptNation
+import com.mosstis.movierx.feature.receipt.model.ReceiptPeriod
 import com.mosstis.movierx.feature.receipt.model.ReceiptTime
 import com.mosstis.movierx.feature.receipt.model.color
 
@@ -47,11 +49,15 @@ private val SegmentShape = RoundedCornerShape(8.dp)
 private val MoodCardHeight = 72.dp
 private val MoodLabelMinFontSize = 11.sp // 라벨 자동 축소의 하한. 이보다 작으면 읽기 어렵다.
 
-/** 문진표 step1: 기분과 볼 수 있는 시간을 고르는 화면. */
+/** 문진표 step1: 종류, 개봉 기간, 국내/해외, 볼 수 있는 시간을 고르는 화면. */
 @Composable
 internal fun ReceiptQuestionnaire(
     selectedMood: ReceiptMood?,
     onMoodClick: (ReceiptMood) -> Unit,
+    selectedPeriod: ReceiptPeriod?,
+    onPeriodClick: (ReceiptPeriod) -> Unit,
+    selectedNation: ReceiptNation?,
+    onNationClick: (ReceiptNation) -> Unit,
     selectedTime: ReceiptTime?,
     onTimeClick: (ReceiptTime) -> Unit,
     onHistoryClick: () -> Unit,
@@ -73,11 +79,33 @@ internal fun ReceiptQuestionnaire(
         }
 
         Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
-        ReceiptSectionTitle(number = 2, title = stringResource(R.string.receipt_time_title))
+        ReceiptSectionTitle(number = 2, title = stringResource(R.string.receipt_period_title))
         Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
-        TimeSegment(
-            selectedTime = selectedTime,
-            onTimeClick = onTimeClick,
+        ChoiceSegment(
+            items = ReceiptPeriod.entries,
+            selected = selectedPeriod,
+            labelRes = { it.labelRes },
+            onClick = onPeriodClick,
+        )
+
+        Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
+        ReceiptSectionTitle(number = 3, title = stringResource(R.string.receipt_nation_title))
+        Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+        ChoiceSegment(
+            items = ReceiptNation.entries,
+            selected = selectedNation,
+            labelRes = { it.labelRes },
+            onClick = onNationClick,
+        )
+
+        Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
+        ReceiptSectionTitle(number = 4, title = stringResource(R.string.receipt_time_title))
+        Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+        ChoiceSegment(
+            items = ReceiptTime.entries,
+            selected = selectedTime,
+            labelRes = { it.labelRes },
+            onClick = onTimeClick,
         )
     }
 }
@@ -240,10 +268,13 @@ private fun MoodDescription(mood: ReceiptMood) {
     )
 }
 
+/** 한 줄 세그먼트 선택. 영화/시리즈, 국내/해외, 시간 질문이 같은 모양을 쓴다. */
 @Composable
-private fun TimeSegment(
-    selectedTime: ReceiptTime?,
-    onTimeClick: (ReceiptTime) -> Unit,
+private fun <T> ChoiceSegment(
+    items: List<T>,
+    selected: T?,
+    labelRes: (T) -> Int,
+    onClick: (T) -> Unit,
 ) {
     val colors = MovieTheme.colors
 
@@ -254,8 +285,8 @@ private fun TimeSegment(
             .background(colors.cardBg)
             .padding(MovieSpacing.space4),
     ) {
-        ReceiptTime.entries.forEach { time ->
-            val isSelected = time == selectedTime
+        items.forEach { item ->
+            val isSelected = item == selected
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -265,12 +296,12 @@ private fun TimeSegment(
                     .selectable(
                         selected = isSelected,
                         role = Role.RadioButton,
-                        onClick = { onTimeClick(time) },
+                        onClick = { onClick(item) },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(time.labelRes),
+                    text = stringResource(labelRes(item)),
                     style = if (isSelected) {
                         MovieTheme.typography.body.copy(fontWeight = FontWeight.Bold)
                     } else {
@@ -291,6 +322,10 @@ private fun ReceiptQuestionnairePreview() {
         ReceiptQuestionnaire(
             selectedMood = ReceiptMood.TIRED,
             onMoodClick = {},
+            selectedPeriod = ReceiptPeriod.ANY,
+            onPeriodClick = {},
+            selectedNation = ReceiptNation.ANY,
+            onNationClick = {},
             selectedTime = ReceiptTime.WITHIN_120,
             onTimeClick = {},
             onHistoryClick = {},

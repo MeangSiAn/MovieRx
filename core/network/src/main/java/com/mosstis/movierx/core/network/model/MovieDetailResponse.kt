@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * 영화 상세 (/api/movies/{id}).
+ * 영화/시리즈 상세 (/api/titles/{media_type}/{item_id}).
  * 기본 필드는 RandomMovieData와 같고, 감독·출연진·OTT 제공 방식·출처 표기가 추가된다.
  */
 @Serializable
@@ -34,6 +34,12 @@ data class MovieDetailResponse(
     @SerialName("providers") val providers : MovieProvidersResponse? = null,
     @SerialName("watch_link") val watchLink : String? = null,
     @SerialName("attribution") val attribution : MovieAttributionResponse? = null,
+    // 시리즈 전용 — movie 타입에는 없을 수 있다
+    @SerialName("seasons") val seasons : Int? = null,
+    @SerialName("episodes") val episodes : Int? = null,
+    @SerialName("status") val status : String? = null,          // Ended, Returning Series ...
+    @SerialName("arrived_at") val arrivedAt : String? = null,
+    @SerialName("trailer") val trailer : MovieTrailerResponse? = null,
 )
 
 /** 감독/출연진. 감독은 character가 null이다. */
@@ -60,4 +66,14 @@ data class MovieProvidersResponse(
 data class MovieAttributionResponse(
     @SerialName("tmdb") val tmdb : String? = null,
     @SerialName("ott") val ott : String? = null,
+)
+
+/** 예고편. 없는 작품은 null이다. */
+@Serializable
+data class MovieTrailerResponse(
+    @SerialName("key") val key : String? = null,
+    @SerialName("name") val name : String? = null,
+    @SerialName("language") val language : String? = null,
+    @SerialName("url") val url : String? = null,
+    @SerialName("embed_url") val embedUrl : String? = null,
 )

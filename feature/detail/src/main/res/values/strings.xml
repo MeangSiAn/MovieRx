@@ -7,7 +7,19 @@
     <string name="detail_director_title">감독</string>
     <string name="detail_cast_title">출연진</string>
     <string name="detail_watch_link">%1$s 시청 링크 열기</string>
-    <string name="detail_meta">%1$s · %2$s · %3$d분 · 평점 %4$.1f</string>
+    <string name="detail_runtime">%1$d분</string>
+    <string name="detail_point">평점 %1$.1f</string>
+    <!-- 관람 등급 -->
+    <string name="detail_cert_all">전체관람가</string>
+    <string name="detail_cert_age">%1$s세 관람가</string>
+    <string name="detail_cert_adult">청소년관람불가</string>
     <string name="detail_subscribed">구독 중</string>
     <string name="detail_not_subscribed">구독 안 함</string>
+
+    <!-- 연관 영화 -->
+    <string name="detail_recommend_title">이 영화와 닮은 작품도 함께 처방해 드릴게요</string>
+    <string name="detail_recommend_point">★ %1$.1f</string>
+
+    <!-- 예고편 -->
+    <string name="detail_trailer_title">예고편</string>
 </resources>

@@ -20,6 +20,12 @@ data class MovieDetail(
     val providers : MovieProviders,
     val watchLink : String,
     val attribution : MovieAttribution,
+    // 시리즈 전용. movie 타입이면 null
+    val seasons : Int?,
+    val episodes : Int?,
+    val status : String?,
+    val arrivedAt : String?,
+    val trailer : MovieTrailer?,
 )
 
 data class MovieGenre(
@@ -54,4 +60,13 @@ data class MovieProviders(
 data class MovieAttribution(
     val tmdb : String,
     val ott : String,
+)
+
+/** 예고편. 없는 작품은 MovieDetail.trailer 자체가 null */
+data class MovieTrailer(
+    val key : String,
+    val name : String,
+    val language : String,
+    val url : String,
+    val embedUrl : String,
 )

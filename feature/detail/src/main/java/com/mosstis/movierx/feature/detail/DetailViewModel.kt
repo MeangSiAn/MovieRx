@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.detail
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
+import com.mosstis.movierx.domain.movie.model.RequestConnectionMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
 import dagger.assisted.Assisted
@@ -8,11 +9,13 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 //@AssistedInject로 만드는 ViewModel은 Hilt가 혼자 생성할 수 없음
 @HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
 class DetailViewModel @AssistedInject constructor(
-    @Assisted private val movieId : Int,
+    @Assisted private val mediaType : String,
+    @Assisted private val itemId : Int,
     private val movieRepository : MovieRepository,
     private val providerRepository : ProviderRepository
 ) :
@@ -28,10 +31,10 @@ class DetailViewModel @AssistedInject constructor(
         getMoveDetail()
     }
 
-    /** movieId처럼 실행 중에 정해지는 값을 받아 ViewModel을 만드는 Factory (Hilt가 구현체를 생성) **/
+    /** mediaType/itemId처럼 실행 중에 정해지는 값을 받아 ViewModel을 만드는 Factory (Hilt가 구현체를 생성) **/
     @AssistedFactory
     interface Factory {
-        fun create(movieId: Int): DetailViewModel
+        fun create(mediaType: String, itemId: Int): DetailViewModel
     }
 
     override fun handleAction(action: DetailContract.Action) {
@@ -53,9 +56,36 @@ class DetailViewModel @AssistedInject constructor(
         launchCatching(
             onError = { updateState { DetailContract.State.Failed } },
         ) {
-            val subscribeOtt = providerRepository.getDataStoreProvider() // 사용자 구독 정보부터 먼저 가져오자
-            val result = movieRepository.getMovieDetail(movieId)
-            updateState { DetailContract.State.Success(movie = result, userOtts = subscribeOtt) }
+            // async는 반드시 coroutineScope 안에서 - 자식 예외가 launchCatching의 catch로 전달되도록
+            coroutineScope {
+                // 구독 OTT(DataStore)와 상세(API)는 서로 독립이므로 병렬 실행
+                val ottDeferred = async { providerRepository.getDataStoreProvider() }
+                val result = movieRepository.getMovieDetail(mediaType, itemId)
+                val subscribeOtt = ottDeferred.await()
+
+                // 1차 반영: 상세가 오자마자 화면 전환 (연관 영화는 아직 빈 목록)
+                updateState { DetailContract.State.Success(movie = result, userOtts = subscribeOtt) }
+
+                // 연관 영화는 상세 응답의 id가 필요하므로 상세 이후에 호출
+                val request = RequestConnectionMovie(
+                    itemId = result.id,
+                    mediaType = mediaType,
+                    genreIds = emptyList(),
+                    provider = subscribeOtt.map { it.toInt() }
+                )
+
+                // 연관 영화 실패는 화면 전체 실패로 번지지 않게 부분 실패 허용
+                val connection = runCatching {
+                    movieRepository.getConnectionMovie(request)
+                }.getOrNull()
+
+                // 2차 반영: 이미 Success인 경우에만 연관 영화를 덧붙인다
+                updateState {
+                    (this as? DetailContract.State.Success)
+                        ?.copy(connectionMovie = connection?.movies)
+                        ?: this
+                }
+            }
         }
     }
 }

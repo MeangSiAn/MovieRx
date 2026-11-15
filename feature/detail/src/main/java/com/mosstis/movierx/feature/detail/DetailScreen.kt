@@ -1,8 +1,14 @@
 package com.mosstis.movierx.feature.detail
 
+import android.annotation.SuppressLint
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,8 +31,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,7 +45,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,13 +56,20 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.mosstis.movierx.core.designsystem.component.MovieButton
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.domain.movie.model.MoviePerson
 import com.mosstis.movierx.feature.detail.model.DetailCastUiModel
+import com.mosstis.movierx.feature.detail.model.DetailRecommendUiModel
+import com.mosstis.movierx.feature.detail.model.DetailTrailerUiModel
 import com.mosstis.movierx.feature.detail.model.DetailWatchProviderUiModel
+import com.mosstis.movierx.feature.detail.model.toUiModel
 import com.mosstis.movierx.feature.detail.model.toUiModels
 import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 
@@ -77,19 +94,26 @@ fun DetailScreen(
             DetailContent(
                 backdropUrl = uiState.movie.poster,
                 title = uiState.movie.title,
-                metaText = stringResource(
-                    R.string.detail_meta,
+                metaText = listOf(
                     uiState.movie.year,
                     uiState.movie.genres.firstOrNull()?.name.orEmpty(),
-                    uiState.movie.runningTime,
-                    uiState.movie.point,
-                ),
+                    // 시리즈는 러닝타임이 0으로 올 수 있어 그때는 뺀다
+                    if (uiState.movie.runningTime > 0) {
+                        stringResource(R.string.detail_runtime, uiState.movie.runningTime)
+                    } else {
+                        ""
+                    },
+                    certificationLabel(uiState.movie.certification),
+                    stringResource(R.string.detail_point, uiState.movie.point),
+                ).filter { it.isNotBlank() }.joinToString(" · "),
                 isWatched = false,
                 onWatchedClick = {},
                 overview = uiState.movie.content,
                 providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet()),
                 directorList = uiState.movie.directors.toUiModels(),
                 castList = uiState.movie.cast.toUiModels(),
+                recommendMovies = uiState.connectionMovie?.toUiModels() ?: emptyList(),
+                trailer = uiState.movie.trailer?.toUiModel(),
                 watchLinkProviderName = "",
                 onWatchLinkClick = { onAction(DetailContract.Action.GoLink) },
                 onBackClick = onBackClick,
@@ -99,19 +123,33 @@ fun DetailScreen(
     }
 }
 
+/**
+ * 서버 관람 등급(certification) → 화면 문구.
+ * ALL → 전체관람가, 12/15 → 12세/15세 관람가, 18/19 → 청소년관람불가. 값이 없으면 빈 문자열(메타에서 빠짐).
+ */
+@Composable
+private fun certificationLabel(certification: String): String = when (certification.trim().uppercase()) {
+    "" -> ""
+    "ALL" -> stringResource(R.string.detail_cert_all)
+    "18", "19", "R" -> stringResource(R.string.detail_cert_adult)
+    else -> stringResource(R.string.detail_cert_age, certification.trim())
+}
+
 /** 영화 상세 화면. 데이터는 전부 파라미터로 받는다(상태 없음). */
 @Composable
 internal fun DetailContent(
     backdropUrl: String?,                         // 상단 배경 이미지
     title: String,                                // 리틀 포레스트
-    metaText: String,                             // 2018 · 드라마 · 103분 · 평점 7.4
+    metaText: String,                             // 2018 · 드라마 · 103분 · 12세 관람가 · 평점 7.4
     isWatched: Boolean,                           // 이미 봤어요 선택 여부
     onWatchedClick: () -> Unit,
     overview: String,                             // 줄거리
     providers: List<DetailWatchProviderUiModel>,  // 볼 수 있는 곳
     directorList : List<DetailCastUiModel>,        // 감독진
     castList : List<DetailCastUiModel>,           // 출연진
-    watchLinkProviderName: String,                // 하단 버튼 "넷플릭스 시청 링크 열기"
+    recommendMovies : List<DetailRecommendUiModel>, // 연관 영화
+    trailer : DetailTrailerUiModel?,              // 예고편 (없으면 섹션 숨김)
+    watchLinkProviderName: String,               // 하단 버튼 "넷플릭스 시청 링크 열기"
     onWatchLinkClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -180,6 +218,10 @@ internal fun DetailContent(
                     DirectorView(directors = directorList)
                     Spacer(modifier = Modifier.height(MovieSpacing.space16))
                     CastListView(humanList = castList, titleText = stringResource(R.string.detail_cast_title))
+                    Spacer(modifier = Modifier.height(MovieSpacing.space16))
+                    TrailerView(trailer = trailer)
+                    Spacer(modifier = Modifier.height(MovieSpacing.space24))
+                    RecommendMovieView(recommendMovies = recommendMovies)
                 }
             }
 
@@ -480,6 +522,138 @@ fun CastListView(
         )
     }
 }
+
+/**
+ * 예고편. 유튜브 embed 페이지를 WebView로 띄운다.
+ * - trailer가 null이면 섹션 자체를 그리지 않는다 (movie 타입은 예고편이 없을 수 있음)
+ * - 화면이 백그라운드로 가면 재생을 멈추고, 떠나면 WebView를 해제한다
+ */
+@SuppressLint("SetJavaScriptEnabled") // 유튜브 플레이어는 JS 없이는 동작하지 않는다
+@Composable
+fun TrailerView(
+    trailer : DetailTrailerUiModel?,
+    modifier: Modifier = Modifier,
+) {
+    if (trailer == null) return
+
+    Text(
+        text = stringResource(R.string.detail_trailer_title),
+        style = MovieTheme.typography.body,
+        color = MovieTheme.colors.subText,
+    )
+    Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+
+    val playerModifier = modifier
+        .fillMaxWidth()
+        .aspectRatio(16f / 9f)
+        .clip(CardShape)
+        .background(MovieTheme.colors.cardBg)
+
+    // Preview에서는 WebView를 만들 수 없으니 자리만 표시한다
+    if (LocalInspectionMode.current) {
+        Box(modifier = playerModifier)
+        return
+    }
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val webView = remember(context) {
+        WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = true // 자동재생 금지, 사용자가 눌러야 재생
+            webViewClient = WebViewClient()                   // 링크를 외부 브라우저로 넘기지 않고 안에서 처리
+            webChromeClient = WebChromeClient()               // 플레이어 UI 렌더링용. 없으면 일부 기기에서 검은 화면
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        }
+    }
+
+    // 백그라운드 전환 시 재생 정지, 컴포지션에서 빠지면 WebView 해제
+    DisposableEffect(lifecycleOwner, webView) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> webView.onPause()
+                Lifecycle.Event.ON_RESUME -> webView.onResume()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            webView.destroy()
+        }
+    }
+
+    AndroidView(
+        factory = { webView },
+        modifier = playerModifier,
+        update = { view ->
+            // 같은 영상이면 다시 로드하지 않는다 (recomposition마다 플레이어가 초기화되는 것 방지)
+            // loadDataWithBaseURL 뒤에는 view.url이 base URL이라 비교가 안 되므로 tag에 key를 남겨 둔다
+            if (view.tag != trailer.key) {
+                view.tag = trailer.key
+                view.loadDataWithBaseURL(
+                    DetailTrailerUiModel.EMBED_BASE_URL,
+                    trailer.embedHtml,
+                    "text/html",
+                    "utf-8",
+                    null,
+                )
+            }
+        },
+    )
+}
+
+/** 연관 영화. 가로 스크롤 포스터 목록 */
+@Composable
+fun RecommendMovieView(modifier: Modifier = Modifier, recommendMovies : List<DetailRecommendUiModel>) {
+    if (recommendMovies.isEmpty()) return
+    Text(
+        text = stringResource(R.string.detail_recommend_title),
+        style = MovieTheme.typography.largeTitle,
+        color = MovieTheme.colors.white,
+    )
+    Spacer(modifier = Modifier.height(MovieSpacing.groupGap))
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space12),
+    ) {
+        recommendMovies.forEach {
+            Column(
+                modifier = Modifier.width(120.dp), // 포스터 폭에 맞춰 제목·평점도 같은 폭으로 정렬
+            ) {
+                AsyncImage(
+                    model = it.poster,
+                    contentDescription = null, // 아래 제목 텍스트가 같은 의미를 전달한다
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(2f / 3f)        // 영화 포스터 표준 비율 2:3
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(MovieTheme.colors.chipBg), // 로딩 중 / 이미지 없을 때
+                    contentScale = ContentScale.FillBounds,
+                )
+                Spacer(modifier = Modifier.height(MovieSpacing.space8))
+                Text(
+                    text = it.title,
+                    style = MovieTheme.typography.body,
+                    color = MovieTheme.colors.white,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(MovieSpacing.space2))
+                Text(
+                    text = stringResource(R.string.detail_recommend_point, it.point),
+                    style = MovieTheme.typography.meta,
+                    color = MovieTheme.colors.subText,
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true, backgroundColor = 0xFF0A0B0D, heightDp = 800)
 @Composable
 private fun DetailContentPreview() {
@@ -487,7 +661,7 @@ private fun DetailContentPreview() {
         DetailContent(
             backdropUrl = null,
             title = "리틀 포레스트",
-            metaText = "2018 · 드라마 · 103분 · 평점 7.4",
+            metaText = "2018 · 드라마 · 103분 · 12세 관람가 · 평점 7.4",
             isWatched = false,
             onWatchedClick = {},
             overview = "도시에서 지친 혜원은 고향 집으로 내려와, 직접 기른 작물로 사계절 동안 밥을 지어 먹으며 지낸다. " +
@@ -507,6 +681,12 @@ private fun DetailContentPreview() {
                 DetailCastUiModel(1, "박지성", "축구선수 역", ""),
                 DetailCastUiModel(1, "차범근", "축구선수 역", ""),
             ),
+            recommendMovies = listOf(
+                DetailRecommendUiModel(1, "movie", "리틀 포레스트", 7.4f, ""),
+                DetailRecommendUiModel(2, "movie", "카모메 식당", 7.2f, ""),
+                DetailRecommendUiModel(3, "tv", "삼시세끼", 8.1f, ""),
+            ),
+            trailer = DetailTrailerUiModel(key = "yoilHfqA8PQ", name = "공식 티저 예고편"),
             watchLinkProviderName = "넷플릭스",
             onWatchLinkClick = {},
             onBackClick = {},

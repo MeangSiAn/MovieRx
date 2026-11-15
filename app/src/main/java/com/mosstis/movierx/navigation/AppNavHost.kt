@@ -24,7 +24,8 @@ data object OttSelect : NavKey
 data object Receipt : NavKey
 @Serializable
 data class Detail(
-    val movieId : Int
+    val mediaType : String, // movie / tv
+    val itemId : Int
 ) : NavKey
 
 /** 이전 화면으로 돌아갈 수 없게 백스택을 [key] 하나로 교체한다. (Splash → OttSelect → Receipt 단방향 흐름) */
@@ -64,12 +65,13 @@ fun AppNavHost(
             }
             entry<Receipt> {
                 ReceiptRoute(
-                    onNavigateToDetail = { backStack.add(Detail(it)) }
+                    onNavigateToDetail = { mediaType, itemId -> backStack.add(Detail(mediaType, itemId)) }
                 )
             }
             entry<Detail> {
                 DetailRoute(
-                    movieId = it.movieId,
+                    mediaType = it.mediaType,
+                    itemId = it.itemId,
                     onBack = { backStack.removeLastOrNull() }
                 )
             }

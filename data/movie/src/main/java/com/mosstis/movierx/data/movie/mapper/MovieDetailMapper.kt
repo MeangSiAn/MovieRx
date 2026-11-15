@@ -5,11 +5,13 @@ import com.mosstis.movierx.core.network.model.MovieGenreResponse
 import com.mosstis.movierx.core.network.model.MovieOttResponse
 import com.mosstis.movierx.core.network.model.MoviePersonResponse
 import com.mosstis.movierx.core.network.model.MovieProvidersResponse
+import com.mosstis.movierx.core.network.model.MovieTrailerResponse
 import com.mosstis.movierx.domain.movie.model.MovieAttribution
 import com.mosstis.movierx.domain.movie.model.MovieDetail
 import com.mosstis.movierx.domain.movie.model.MovieGenre
 import com.mosstis.movierx.domain.movie.model.MoviePerson
 import com.mosstis.movierx.domain.movie.model.MovieProviders
+import com.mosstis.movierx.domain.movie.model.MovieTrailer
 import com.mosstis.movierx.domain.movie.model.Otts
 
 /** DTO에서 비어 있을 수 있는 값은 domain이 non-null이라 기본값으로 채운다. */
@@ -43,6 +45,22 @@ internal fun MovieDetailResponse.toDomain() : MovieDetail {
             tmdb = this.attribution?.tmdb.orEmpty(),
             ott = this.attribution?.ott.orEmpty(),
         ),
+        // 시리즈 전용 값은 null 자체가 "없음"이라는 의미라 기본값으로 채우지 않는다
+        seasons = this.seasons,
+        episodes = this.episodes,
+        status = this.status,
+        arrivedAt = this.arrivedAt,
+        trailer = this.trailer?.toDomain(),
+    )
+}
+
+internal fun MovieTrailerResponse.toDomain() : MovieTrailer {
+    return MovieTrailer(
+        key = this.key.orEmpty(),
+        name = this.name.orEmpty(),
+        language = this.language.orEmpty(),
+        url = this.url.orEmpty(),
+        embedUrl = this.embedUrl.orEmpty(),
     )
 }
 

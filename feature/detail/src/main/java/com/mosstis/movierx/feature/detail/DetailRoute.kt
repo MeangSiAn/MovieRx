@@ -15,12 +15,13 @@ import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun DetailRoute(
-    movieId: Int,
+    mediaType: String,
+    itemId: Int,
     onBack : () -> Unit,
     modifier: Modifier = Modifier,
-    // 기본값에서 movieId를 쓰므로 movieId가 viewModel보다 앞에 선언돼야 한다.
+    // 기본값에서 mediaType/itemId를 쓰므로 viewModel보다 앞에 선언돼야 한다.
     viewModel: DetailViewModel = hiltViewModel<DetailViewModel, DetailViewModel.Factory>(
-        creationCallback = { factory -> factory.create(movieId) },
+        creationCallback = { factory -> factory.create(mediaType, itemId) },
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

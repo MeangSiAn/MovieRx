@@ -17,12 +17,14 @@ internal fun RandomMovieResponse.toDomain() : RecommendMovieData {
 internal fun RandomMovieData.toDomain() : RecommendMovie {
     return RecommendMovie(
         id = this.id,
+        mediaType = this.mediaType,
         title = this.movieTitle,
         content = this.overview.orEmpty(),
         year = this.year?.toString().orEmpty(),
         point = this.rating?.toFloat() ?: 0f,
         runningTime = this.runtime ?: 0,
         smallPoster = posterSmall ?: "",
+        largePoster = this.poster.orEmpty(),
         ottList = this.ottList.map { it.toDomain() }
     )
 }

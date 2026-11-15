@@ -15,6 +15,7 @@ data class RandomMovieResponse(
 @Serializable
 data class RandomMovieData(
     @SerialName("id") val id : Int,
+    @SerialName("media_type") val mediaType : String = "movie", // movie / tv
     @SerialName("title") val movieTitle : String,
     @SerialName("original_title") val originalTitle : String? = null,
     @SerialName("original_language") val originalLanguage : String? = null,

@@ -2,6 +2,8 @@
     <string name="receipt_title">문진표</string>
     <string name="receipt_history">지난 처방</string>
     <string name="receipt_mood_title">처방받고 싶은 종류</string>
+    <string name="receipt_period_title">개봉 기간</string>
+    <string name="receipt_nation_title">국내 작품, 해외 작품</string>
     <string name="receipt_time_title">오늘 볼 수 있는 시간</string>
     <string name="receipt_prescribe">처방받기</string>
     <string name="receipt_prescribe_complete">선택 영화 상세정보</string>
@@ -34,7 +36,17 @@
     <string name="receipt_empty_description">다른 조건으로 검색해 주세요.</string>
     <string name="receipt_empty_back">돌아가기</string>
 
-    <!-- 문진표 2번 질문: 볼 수 있는 시간 -->
+    <!-- 문진표 2번 질문: 개봉 기간 -->
+    <string name="receipt_period_any">상관없음</string>
+    <string name="receipt_period_within_5">5년 이내</string>
+    <string name="receipt_period_within_1">1년 이내</string>
+
+    <!-- 문진표 3번 질문: 국내/해외 -->
+    <string name="receipt_nation_korean">국내</string>
+    <string name="receipt_nation_foreign">해외</string>
+    <string name="receipt_nation_any">상관없음</string>
+
+    <!-- 문진표 4번 질문: 볼 수 있는 시간 -->
     <string name="receipt_time_within_100">100분 이내</string>
     <string name="receipt_time_within_120">2시간 이내</string>
     <string name="receipt_time_any">상관없음</string>

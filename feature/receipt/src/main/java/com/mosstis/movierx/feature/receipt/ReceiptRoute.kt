@@ -16,7 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun ReceiptRoute(
-    onNavigateToDetail: (movieId : Int) -> Unit,
+    onNavigateToDetail: (mediaType : String, itemId : Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReceiptViewModel = hiltViewModel(),
 ) {
@@ -37,7 +37,7 @@ fun ReceiptRoute(
                     }
 
                     is ReceiptContract.Effect.NavigateToDetail -> {
-                        currentOnNavigateToDetail(effect.movieId)
+                        currentOnNavigateToDetail(effect.mediaType, effect.itemId)
                     }
                 }
             }

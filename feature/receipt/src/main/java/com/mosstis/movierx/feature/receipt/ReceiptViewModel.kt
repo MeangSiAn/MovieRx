@@ -2,6 +2,7 @@ package com.mosstis.movierx.feature.receipt
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
 import com.mosstis.movierx.core.presentation.error.messageRes
+import com.mosstis.movierx.domain.movie.model.RequestMovie
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
@@ -11,6 +12,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -38,6 +40,12 @@ class ReceiptViewModel @Inject constructor(
                 // 기분은 하나만 고를 수 있으므로 새로 고른 값으로 교체한다.
                 updateState { copy(selectedMood = action.mood) }
             }
+            is ReceiptContract.Action.SelectPeriod -> {
+                updateState { copy(selectedPeriod = action.period) }
+            }
+            is ReceiptContract.Action.SelectNation -> {
+                updateState { copy(selectedNation = action.nation) }
+            }
             is ReceiptContract.Action.SelectTime -> {
                 updateState { copy(selectedTime = action.time) }
             }
@@ -60,8 +68,11 @@ class ReceiptViewModel @Inject constructor(
                     }
                     Step.STEP_MAKING -> Unit   // 문진표 생성중
                     Step.STEP_COMPLETE -> { // 문진표 생성 완료 -> 상세화면 이동
-                        currentState.selectedMovieId?.let {
-                            sendEffect(ReceiptContract.Effect.NavigateToDetail(it))
+                        // 상세 조회 경로에 movie/tv 구분이 필요하므로 선택한 작품의 mediaType도 함께 넘긴다
+                        val selected = currentState.recommendMovies
+                            .firstOrNull { it.id == currentState.selectedMovieId }
+                        selected?.let {
+                            sendEffect(ReceiptContract.Effect.NavigateToDetail(it.mediaType, it.id))
                         }
                     }
                 }
@@ -110,6 +121,10 @@ class ReceiptViewModel @Inject constructor(
             }
         ) {
             val request = RequestRecommendMovie(
+                mediaType = RequestMovie.MEDIA_TYPE_ALL,
+                origin = uiState.value.selectedNation.origin,
+                // "5년 이내"면 올해 - 5년부터. 상관없음이면 null → 파라미터 생략
+                yearFrom = uiState.value.selectedPeriod.yearsAgo?.let { currentYear() - it },
                 genreIds = uiState.value.selectedMood.genreIds,
                 provider = uiState.value.savedProviders.map { it.toInt() }.toList(),
                 maxRuntime = uiState.value.selectedTime.maxRuntimeMinutes
@@ -151,6 +166,9 @@ class ReceiptViewModel @Inject constructor(
         (1..ISSUE_NUMBER_LENGTH)
             .map { ISSUE_NUMBER_CHARS.random() }
             .joinToString("")
+
+    /** 올해 연도. minSdk 24라 java.time 대신 Calendar를 쓴다. */
+    private fun currentYear(): Int = Calendar.getInstance().get(Calendar.YEAR)
 
     /** 발급 시각: 2026. 11. 03. 21:42 형식. minSdk 24라 java.time 대신 SimpleDateFormat을 쓴다. */
     private fun formatIssuedAt(date: Date): String =

@@ -1,11 +1,15 @@
 package com.mosstis.movierx.domain.movie.model
 
+/** 추천 영화 조회 요청 */
 data class RequestRecommendMovie(
-    val count : Int = 3, // 추천수
-    val genreIds : List<Int>,           // 장르 -> 쉼표 or
-    val provider : List<Int>,           // 제공처 -> 쉽표 or
-    val available : Boolean = true,     // OTT에 존재 여부
-    val koTitle : Boolean = true,       // 한국어 제목 여부
-    val minRating : Int = 5,            //최소 평점
-    val maxRuntime : Int? = null        // 최대 런닝 타임
-)
+    override val count : Int = 10,
+    override val mediaType : String,
+    override val genreIds : List<Int>,
+    override val provider : List<Int>,
+    override val origin : String? = null,
+    override val available : Boolean = true,
+    override val koTitle : Boolean = true,
+    override val minRating : Int = 5,
+    override val maxRuntime : Int? = null,
+    override val yearFrom : Int? = null
+) : RequestMovie()

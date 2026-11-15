@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.mosstis.movierx.feature.receipt.R
 
 /**
- * 문진표 2번 질문(볼 수 있는 시간) 선택지. 화면에 나오는 순서대로 선언한다.
+ * 문진표 4번 질문(볼 수 있는 시간) 선택지. 화면에 나오는 순서대로 선언한다.
  * [maxRuntimeMinutes]는 처방 요청 시 상영 시간 상한으로 쓰고, null이면 제한 없음.
  */
 enum class ReceiptTime(
