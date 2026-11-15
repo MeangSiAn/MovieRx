@@ -28,5 +28,4 @@ data class SyncStatsResponse(
     @SerialName("removed") val removedCount: Int,
     @SerialName("seconds") val durationSeconds: Int,
     @SerialName("detailed") val detailedCount: Int,
-    @SerialName("discovered") val discoveredCount: Int,
 )
