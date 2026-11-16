@@ -30,6 +30,7 @@ include(":core:presentation")
 include(":core:designsystem")
 include(":core:network")
 include(":core:datastore")
+include(":core:database")
 
 include(":domain:system")
 include(":domain:provider")
