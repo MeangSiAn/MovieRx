@@ -1,6 +1,5 @@
 <resources>
     <string name="detail_back">뒤로가기</string>
-    <string name="detail_watched">이미 봤어요</string>
     <string name="detail_more">더보기</string>
     <string name="detail_fold">접기</string>
     <string name="detail_where_to_watch">볼 수 있는 곳</string>
@@ -11,7 +10,7 @@
     <string name="detail_point">평점 %1$.1f</string>
     <!-- 관람 등급 -->
     <string name="detail_cert_all">전체관람가</string>
-    <string name="detail_cert_age">%1$s세 관람가</string>
+    <string name="detail_cert_age">%1$s세이상</string>
     <string name="detail_cert_adult">청소년관람불가</string>
     <string name="detail_subscribed">구독 중</string>
     <string name="detail_not_subscribed">구독 안 함</string>

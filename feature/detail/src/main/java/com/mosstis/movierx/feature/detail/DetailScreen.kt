@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -76,6 +75,12 @@ import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 private val HeroHeight = 300.dp
 private val TopBarHeight = 56.dp
 private val CardShape = RoundedCornerShape(10.dp)
+
+// 관람 등급 배지 색 (국내 등급 표기 관례: 전체 초록 / 12 노랑 / 15 주황 / 청불 빨강)
+private val CertAllColor = Color(0xFF2E9E4F)
+private val Cert12Color = Color(0xFFE0A800)
+private val Cert15Color = Color(0xFFF07D1A)
+private val CertAdultColor = Color(0xFFD9363E)
 private const val OVERVIEW_COLLAPSED_LINES = 2
 private const val CAST_COLLAPSED_COUNT = 3
 
@@ -86,7 +91,6 @@ fun DetailScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // TODO: State/Action 연결
     when(uiState) {
         DetailContract.State.Failed -> {}
         DetailContract.State.Loading -> {}
@@ -103,11 +107,9 @@ fun DetailScreen(
                     } else {
                         ""
                     },
-                    certificationLabel(uiState.movie.certification),
                     stringResource(R.string.detail_point, uiState.movie.point),
                 ).filter { it.isNotBlank() }.joinToString(" · "),
-                isWatched = false,
-                onWatchedClick = {},
+                certification = uiState.movie.certification,
                 overview = uiState.movie.content,
                 providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet()),
                 directorList = uiState.movie.directors.toUiModels(),
@@ -119,21 +121,31 @@ fun DetailScreen(
                 onBackClick = onBackClick,
                 modifier = modifier,
             )
+
         }
     }
 }
 
+/** 관람 등급 배지에 쓰는 값: 배지 글자(15+) + 배지 색 + 옆 문구(15세이상). */
+private data class CertificationStyle(
+    val badgeText: String,
+    val badgeColor: Color,
+    val label: String,
+)
+
 /**
- * 서버 관람 등급(certification) → 화면 문구.
- * ALL → 전체관람가, 12/15 → 12세/15세 관람가, 18/19 → 청소년관람불가. 값이 없으면 빈 문자열(메타에서 빠짐).
+ * 서버 관람 등급(certification) → 배지 스타일.
+ * ALL → 전체관람가, 12/15 → 12세이상/15세이상, 18/19/R → 청소년관람불가. 값이 없으면 null(배지 숨김).
  */
 @Composable
-private fun certificationLabel(certification: String): String = when (certification.trim().uppercase()) {
-    "" -> ""
-    "ALL" -> stringResource(R.string.detail_cert_all)
-    "18", "19", "R" -> stringResource(R.string.detail_cert_adult)
-    else -> stringResource(R.string.detail_cert_age, certification.trim())
-}
+private fun certificationStyle(certification: String): CertificationStyle? =
+    when (val cert = certification.trim().uppercase()) {
+        "" -> null
+        "ALL" -> CertificationStyle("ALL", CertAllColor, stringResource(R.string.detail_cert_all))
+        "18", "19", "R" -> CertificationStyle("19+", CertAdultColor, stringResource(R.string.detail_cert_adult))
+        "12" -> CertificationStyle("12+", Cert12Color, stringResource(R.string.detail_cert_age, cert))
+        else -> CertificationStyle("$cert+", Cert15Color, stringResource(R.string.detail_cert_age, cert))
+    }
 
 /** 영화 상세 화면. 데이터는 전부 파라미터로 받는다(상태 없음). */
 @Composable
@@ -141,8 +153,7 @@ internal fun DetailContent(
     backdropUrl: String?,                         // 상단 배경 이미지
     title: String,                                // 리틀 포레스트
     metaText: String,                             // 2018 · 드라마 · 103분 · 12세 관람가 · 평점 7.4
-    isWatched: Boolean,                           // 이미 봤어요 선택 여부
-    onWatchedClick: () -> Unit,
+    certification: String,                        // 관람 등급 (ALL / 12 / 15 / 18). 빈 값이면 배지 숨김
     overview: String,                             // 줄거리
     providers: List<DetailWatchProviderUiModel>,  // 볼 수 있는 곳
     directorList : List<DetailCastUiModel>,        // 감독진
@@ -197,11 +208,8 @@ internal fun DetailContent(
                         .background(MovieTheme.colors.mainBg)
                         .padding(horizontal = MovieSpacing.screenHorizontal),
                 ) {
-                    Spacer(modifier = Modifier.height(MovieSpacing.space16))
-                    WatchedButton(
-                        isWatched = isWatched,
-                        onClick = onWatchedClick,
-                    )
+                    Spacer(modifier = Modifier.height(MovieSpacing.space4))
+                    CertificationBadge(certification = certification)
 
                     Spacer(modifier = Modifier.height(MovieSpacing.space16))
                     Overview(text = overview)
@@ -326,40 +334,26 @@ private fun DetailHero(
     }
 }
 
-/** "✓ 이미 봤어요" 토글 버튼. 선택되면 밝게 강조한다. */
+/** 관람 등급: 색 배지(15+) + 문구(15세이상). 등급 값이 없으면 아무것도 그리지 않는다. */
 @Composable
-private fun WatchedButton(
-    isWatched: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = MovieTheme.colors
-    val contentColor = if (isWatched) colors.white else colors.subText
+private fun CertificationBadge(certification: String) {
+    val style = certificationStyle(certification) ?: return
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(CardShape)
-            .background(if (isWatched) colors.selectedBg else colors.cardBg)
-            .toggleable(
-                value = isWatched,
-                role = Role.Checkbox,
-                onValueChange = { onClick() },
-            ),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painter = painterResource(DesignSystemR.drawable.ic_check),
-            contentDescription = null, // 옆 텍스트가 같은 의미를 전달한다
-            modifier = Modifier.size(16.dp),
-            tint = contentColor,
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = style.badgeText,
+            modifier = Modifier
+                .clip(RoundedCornerShape(4.dp))
+                .background(style.badgeColor)
+                .padding(horizontal = MovieSpacing.space4, vertical = MovieSpacing.space2),
+            style = MovieTheme.typography.meta.copy(fontWeight = FontWeight.Bold),
+            color = MovieTheme.colors.white,
         )
         Spacer(modifier = Modifier.width(MovieSpacing.space8))
         Text(
-            text = stringResource(R.string.detail_watched),
-            style = MovieTheme.typography.body.copy(fontWeight = FontWeight.Bold),
-            color = contentColor,
+            text = style.label,
+            style = MovieTheme.typography.meta,
+            color = MovieTheme.colors.subText,
         )
     }
 }
@@ -661,9 +655,8 @@ private fun DetailContentPreview() {
         DetailContent(
             backdropUrl = null,
             title = "리틀 포레스트",
-            metaText = "2018 · 드라마 · 103분 · 12세 관람가 · 평점 7.4",
-            isWatched = false,
-            onWatchedClick = {},
+            metaText = "2018 · 드라마 · 103분 · 평점 7.4",
+            certification = "12",
             overview = "도시에서 지친 혜원은 고향 집으로 내려와, 직접 기른 작물로 사계절 동안 밥을 지어 먹으며 지낸다. " +
                 "친구들과 함께 계절을 보내며 자신이 떠나온 이유와 돌아온 이유를 천천히 마주한다.",
             providers = listOf(
