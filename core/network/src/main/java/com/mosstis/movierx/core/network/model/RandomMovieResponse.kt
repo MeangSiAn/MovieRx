@@ -50,4 +50,5 @@ data class MovieOttResponse(
     @SerialName("name") val nameKo : String,
     @SerialName("name_en") val nameEn : String,
     @SerialName("logo") val logo : String,
+    @SerialName("link") val link : String,
 )
