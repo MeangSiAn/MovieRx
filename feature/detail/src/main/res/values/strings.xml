@@ -15,6 +15,11 @@
     <string name="detail_subscribed">구독 중</string>
     <string name="detail_not_subscribed">구독 안 함</string>
 
+    <!-- OTT 선택 팝업 -->
+    <string name="detail_ott_select_title">어디서 볼까요?</string>
+    <string name="detail_ott_select_desc">선택한 서비스의 앱이나 웹으로 이동해요</string>
+    <string name="detail_ott_select_cancel">닫기</string>
+
     <!-- 연관 영화 -->
     <string name="detail_recommend_title">이 영화와 닮은 작품도 함께 처방해 드릴게요</string>
     <string name="detail_recommend_point">★ %1$.1f</string>

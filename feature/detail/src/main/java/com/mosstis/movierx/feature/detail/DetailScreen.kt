@@ -95,6 +95,7 @@ fun DetailScreen(
         DetailContract.State.Failed -> {}
         DetailContract.State.Loading -> {}
         is DetailContract.State.Success -> {
+            val providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet())
             DetailContent(
                 backdropUrl = uiState.movie.poster,
                 title = uiState.movie.title,
@@ -111,7 +112,7 @@ fun DetailScreen(
                 ).filter { it.isNotBlank() }.joinToString(" · "),
                 certification = uiState.movie.certification,
                 overview = uiState.movie.content,
-                providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet()),
+                providers = providers,
                 directorList = uiState.movie.directors.toUiModels(),
                 castList = uiState.movie.cast.toUiModels(),
                 recommendMovies = uiState.connectionMovie?.toUiModels() ?: emptyList(),
@@ -122,6 +123,14 @@ fun DetailScreen(
                 modifier = modifier,
             )
 
+            // 시청 링크 팝업
+            if (uiState.showSelectLink) {
+                OttSelectDialog(
+                    providers = providers,
+                    onSelect = { onAction(DetailContract.Action.SelectOtt(it)) },
+                    onDismiss = { onAction(DetailContract.Action.DismissSelect) },
+                )
+            }
         }
     }
 }
@@ -673,9 +682,9 @@ private fun DetailContentPreview() {
             overview = "도시에서 지친 혜원은 고향 집으로 내려와, 직접 기른 작물로 사계절 동안 밥을 지어 먹으며 지낸다. " +
                 "친구들과 함께 계절을 보내며 자신이 떠나온 이유와 돌아온 이유를 천천히 마주한다.",
             providers = listOf(
-                DetailWatchProviderUiModel(1, "넷플릭스", isSubscribed = true, imgLogo = ""),
-                DetailWatchProviderUiModel(2, "왓챠", isSubscribed = false, imgLogo = ""),
-                DetailWatchProviderUiModel(3, "쿠팡플레이", isSubscribed = false, imgLogo = ""),
+                DetailWatchProviderUiModel(1, "넷플릭스", isSubscribed = true, imgLogo = "", link = ""),
+                DetailWatchProviderUiModel(2, "왓챠", isSubscribed = false, imgLogo = "", link = ""),
+                DetailWatchProviderUiModel(3, "쿠팡플레이", isSubscribed = false, imgLogo = "", link = ""),
             ),
             directorList = listOf(
                 DetailCastUiModel(1, "손흥민", "축구선수 역", ""),

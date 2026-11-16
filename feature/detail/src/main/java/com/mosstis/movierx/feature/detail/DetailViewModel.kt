@@ -4,6 +4,7 @@ import com.mosstis.movierx.core.presentation.base.BaseViewModel
 import com.mosstis.movierx.domain.movie.model.RequestConnectionMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
+import com.mosstis.movierx.feature.detail.DetailContract.Effect.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -44,9 +45,31 @@ class DetailViewModel @AssistedInject constructor(
             }
 
             DetailContract.Action.GoLink -> {
-                if(currentState as? DetailContract.State.Success != null) {
-                    sendEffect(DetailContract.Effect.OpenUrl((currentState as DetailContract.State.Success).movie.watchLink))
+
+                val state = currentState as? DetailContract.State.Success ?: return
+                val otts = state.movie.otts
+                when {
+                    otts.size > 1 -> {
+                        updateState {
+                            state.copy(
+                                showSelectLink = true
+                            )
+                        }
+                    }
+                    otts.size == 1 -> sendEffect(OpenUrl(otts.first().link))
+                    else -> sendEffect(OpenUrl(state.movie.watchLink)) // tmdb로 이동
                 }
+            }
+
+            is DetailContract.Action.SelectOtt -> {
+                val state = currentState as? DetailContract.State.Success ?: return
+                updateState { state.copy(showSelectLink = false) }
+                sendEffect(DetailContract.Effect.OpenUrl(action.link))
+            }
+
+            DetailContract.Action.DismissSelect -> {
+                val state = currentState as? DetailContract.State.Success ?: return
+                updateState { state.copy(showSelectLink = false) }
             }
         }
     }

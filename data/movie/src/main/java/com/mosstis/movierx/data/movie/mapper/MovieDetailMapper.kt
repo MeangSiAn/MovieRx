@@ -76,7 +76,8 @@ internal fun MovieOttResponse.toDomain() : Otts {
         id = this.id,
         name = this.nameKo,
         nameEn = this.nameEn,
-        logoImg = this.logo
+        logoImg = this.logo,
+        link = this.link
     )
 }
 

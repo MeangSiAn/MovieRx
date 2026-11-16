@@ -38,7 +38,8 @@ data class Otts (
     val id : Int,
     val name : String,
     val nameEn : String,
-    val logoImg : String
+    val logoImg : String,
+    val link : String
 )
 
 data class MoviePerson(
