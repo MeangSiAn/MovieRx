@@ -12,6 +12,7 @@ import com.mosstis.movierx.feature.bookmark.BookmarkRoute
 import com.mosstis.movierx.feature.detail.DetailRoute
 import com.mosstis.movierx.feature.ottselect.OttSelectRoute
 import com.mosstis.movierx.feature.receipt.ReceiptRoute
+import com.mosstis.movierx.feature.setting.SettingRoute
 import com.mosstis.movierx.feature.splash.SplashRoute
 import kotlinx.serialization.Serializable
 
@@ -26,6 +27,9 @@ data object Receipt : NavKey
 
 @Serializable
 data object Bookmark : NavKey
+
+@Serializable
+data object Setting : NavKey
 
 @Serializable
 data class Detail(
@@ -48,6 +52,7 @@ private fun MutableList<NavKey>.selectTab(tab: MainTab) {
     val key = when (tab) {
         MainTab.PRESCRIPTION -> Receipt
         MainTab.BOOKMARK -> Bookmark
+        MainTab.SETTING -> Setting
     }
     if (lastOrNull() == key) return
     // 처방 루트만 남기고 위에 쌓인 탭/상세 화면을 걷어낸 뒤, 처방이 아니면 새 탭을 올린다.
@@ -102,7 +107,14 @@ fun AppNavHost(
                     BookmarkRoute()
                 }
             }
-
+            entry<Setting> {
+                MainTabLayout(
+                    selectedTab = MainTab.SETTING,
+                    onTabClick = { backStack.selectTab(it) },
+                ) {
+                    SettingRoute()
+                }
+            }
             entry<Detail> {
                 DetailRoute(
                     mediaType = it.mediaType,

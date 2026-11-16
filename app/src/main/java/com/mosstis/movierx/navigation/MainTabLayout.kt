@@ -16,6 +16,7 @@ import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 enum class MainTab {
     PRESCRIPTION, // 처방 (Receipt)
     BOOKMARK,     // 보관함 (Bookmark)
+    SETTING,      // MY (Setting)
 }
 
 /**
@@ -46,6 +47,12 @@ fun MainTabLayout(
                 onClick = { onTabClick(MainTab.BOOKMARK) },
                 icon = painterResource(DesignSystemR.drawable.ic_tab_bookmark),
                 label = stringResource(R.string.tab_bookmark),
+            )
+            MovieBottomBarItem(
+                selected = selectedTab == MainTab.SETTING,
+                onClick = { onTabClick(MainTab.SETTING) },
+                icon = painterResource(DesignSystemR.drawable.ic_person),
+                label = stringResource(R.string.tab_setting),
             )
         }
     }
