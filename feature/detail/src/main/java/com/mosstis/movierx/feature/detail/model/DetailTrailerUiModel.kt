@@ -31,8 +31,11 @@ data class DetailTrailerUiModel(
         """.trimIndent()
 
     companion object {
-        /** 임베드 요청의 Referer/origin. 유튜브가 허용하는 https 출처면 된다 */
-        const val EMBED_BASE_URL = "https://www.youtube.com"
+        /**
+         * 임베드 요청의 Referer/origin. 앱 자신의 https 출처를 쓴다.
+         * youtube.com으로 두면 유튜브를 사칭하는 것으로 보고 "Error 152-4"로 재생을 막는다.
+         */
+        const val EMBED_BASE_URL = "https://movie.mosstis.com"
     }
 }
 
