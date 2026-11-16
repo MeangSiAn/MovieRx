@@ -478,15 +478,28 @@ fun CastListView(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
 
-                AsyncImage(
-                    model = it.castImg,
-                    contentDescription = null, // 옆 텍스트(OTT 이름)가 같은 의미를 전달한다
+                // 사람 아이콘을 깔고 그 위에 사진을 올린다.
+                // 사진이 없거나(빈 URL) 로딩 중·실패면 AsyncImage가 아무것도 안 그려서 아이콘이 보인다.
+                Box(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MovieTheme.colors.chipBg), // 로딩 중 / 이미지 없을 때
-                    contentScale = ContentScale.Crop,
-                )
+                        .background(MovieTheme.colors.chipBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(DesignSystemR.drawable.ic_person),
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                        tint = MovieTheme.colors.subText,
+                    )
+                    AsyncImage(
+                        model = it.castImg,
+                        contentDescription = null, // 옆 텍스트(이름)가 같은 의미를 전달한다
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
                 Spacer(modifier = Modifier.width(MovieSpacing.space8))
                 Column(
                     modifier.weight(1f)
