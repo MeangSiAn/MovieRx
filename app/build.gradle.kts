@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":feature:ottselect"))
     implementation(project(":feature:receipt"))
     implementation(project(":feature:detail"))
+    implementation(project(":feature:bookmark"))
 
     implementation(project(":data:system"))
     implementation(project(":data:provider"))
@@ -61,6 +62,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core.ktx)
 
     implementation(libs.androidx.navigation3.runtime)

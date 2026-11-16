@@ -7,7 +7,6 @@
     <string name="receipt_time_title">오늘 볼 수 있는 시간</string>
     <string name="receipt_prescribe">처방받기</string>
     <string name="receipt_prescribe_complete">선택 영화 상세정보</string>
-    <string name="receipt_tab_prescription">처방</string>
 
     <!-- 처방전 종이 공통 (조제 중 / 처방 결과) -->
     <string name="receipt_paper_title">처방전</string>

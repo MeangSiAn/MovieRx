@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">MovieRx</string>
+
+    <!-- 하단 탭 -->
+    <string name="tab_prescription">처방</string>
+    <string name="tab_bookmark">보관함</string>
 </resources>

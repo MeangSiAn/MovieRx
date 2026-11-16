@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.mosstis.movierx.feature.bookmark.BookmarkRoute
 import com.mosstis.movierx.feature.detail.DetailRoute
 import com.mosstis.movierx.feature.ottselect.OttSelectRoute
 import com.mosstis.movierx.feature.receipt.ReceiptRoute
@@ -22,6 +23,10 @@ data object OttSelect : NavKey
 
 @Serializable
 data object Receipt : NavKey
+
+@Serializable
+data object Bookmark : NavKey
+
 @Serializable
 data class Detail(
     val mediaType : String, // movie / tv
@@ -32,6 +37,22 @@ data class Detail(
 private fun MutableList<NavKey>.replaceAll(key: NavKey) {
     clear()
     add(key)
+}
+
+/**
+ * 하단 탭 이동. 처방(Receipt)을 루트로 두고 다른 탭은 그 위에 하나만 쌓는다.
+ * 처방 화면을 백스택에 남겨 두어야 탭을 오가도 문진표/처방 결과(ViewModel 상태)가 유지되고,
+ * 다른 탭에서 뒤로가기를 누르면 처방 탭으로 돌아온다.
+ */
+private fun MutableList<NavKey>.selectTab(tab: MainTab) {
+    val key = when (tab) {
+        MainTab.PRESCRIPTION -> Receipt
+        MainTab.BOOKMARK -> Bookmark
+    }
+    if (lastOrNull() == key) return
+    // 처방 루트만 남기고 위에 쌓인 탭/상세 화면을 걷어낸 뒤, 처방이 아니면 새 탭을 올린다.
+    while (size > 1 && last() != Receipt) removeAt(lastIndex)
+    if (key != Receipt) add(key)
 }
 
 @Composable
@@ -64,10 +85,24 @@ fun AppNavHost(
                 )
             }
             entry<Receipt> {
-                ReceiptRoute(
-                    onNavigateToDetail = { mediaType, itemId -> backStack.add(Detail(mediaType, itemId)) }
-                )
+                MainTabLayout(
+                    selectedTab = MainTab.PRESCRIPTION,
+                    onTabClick = { backStack.selectTab(it) },
+                ) {
+                    ReceiptRoute(
+                        onNavigateToDetail = { mediaType, itemId -> backStack.add(Detail(mediaType, itemId)) }
+                    )
+                }
             }
+            entry<Bookmark> {
+                MainTabLayout(
+                    selectedTab = MainTab.BOOKMARK,
+                    onTabClick = { backStack.selectTab(it) },
+                ) {
+                    BookmarkRoute()
+                }
+            }
+
             entry<Detail> {
                 DetailRoute(
                     mediaType = it.mediaType,

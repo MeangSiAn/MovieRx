@@ -14,11 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.mosstis.movierx.core.designsystem.component.MovieBottomBar
-import com.mosstis.movierx.core.designsystem.component.MovieBottomBarItem
 import com.mosstis.movierx.core.designsystem.component.MovieButton
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
@@ -26,7 +23,6 @@ import com.mosstis.movierx.feature.receipt.model.toReceiptMovieUiModel
 import com.mosstis.movierx.feature.receipt.step.ReceiptComplete
 import com.mosstis.movierx.feature.receipt.step.ReceiptMaking
 import com.mosstis.movierx.feature.receipt.step.ReceiptQuestionnaire
-import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 
 @Composable
 fun ReceiptScreen(
@@ -37,7 +33,7 @@ fun ReceiptScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            // 하단 인셋은 MovieBottomBar가 처리하므로 위/좌우만 적용한다.
+            // 하단 인셋은 :app의 하단 탭바(MovieBottomBar)가 처리하므로 위/좌우만 적용한다.
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             ),
@@ -123,15 +119,6 @@ fun ReceiptScreen(
             ),
         )
 
-        // 보관함/MY 탭은 추후 추가
-        MovieBottomBar {
-            MovieBottomBarItem(
-                selected = true,
-                onClick = {},
-                icon = painterResource(DesignSystemR.drawable.ic_tab_prescription),
-                label = stringResource(R.string.receipt_tab_prescription),
-            )
-        }
     }
 }
 
