@@ -8,11 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -49,7 +48,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,8 +61,9 @@ import coil3.compose.AsyncImage
 import com.mosstis.movierx.core.designsystem.component.MovieButton
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
-import com.mosstis.movierx.domain.movie.model.MoviePerson
+import com.mosstis.movierx.feature.detail.model.CertificationGrade
 import com.mosstis.movierx.feature.detail.model.DetailCastUiModel
+import com.mosstis.movierx.feature.detail.model.color
 import com.mosstis.movierx.feature.detail.model.DetailRecommendUiModel
 import com.mosstis.movierx.feature.detail.model.DetailTrailerUiModel
 import com.mosstis.movierx.feature.detail.model.DetailWatchProviderUiModel
@@ -75,12 +74,6 @@ import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 private val HeroHeight = 300.dp
 private val TopBarHeight = 56.dp
 private val CardShape = RoundedCornerShape(10.dp)
-
-// 관람 등급 배지 색 (국내 등급 표기 관례: 전체 초록 / 12 노랑 / 15 주황 / 청불 빨강)
-private val CertAllColor = Color(0xFF2E9E4F)
-private val Cert12Color = Color(0xFFE0A800)
-private val Cert15Color = Color(0xFFF07D1A)
-private val CertAdultColor = Color(0xFFD9363E)
 private const val OVERVIEW_COLLAPSED_LINES = 2
 private const val CAST_COLLAPSED_COUNT = 3
 
@@ -134,27 +127,6 @@ fun DetailScreen(
         }
     }
 }
-
-/** 관람 등급 배지에 쓰는 값: 배지 글자(15+) + 배지 색 + 옆 문구(15세이상). */
-private data class CertificationStyle(
-    val badgeText: String,
-    val badgeColor: Color,
-    val label: String,
-)
-
-/**
- * 서버 관람 등급(certification) → 배지 스타일.
- * ALL → 전체관람가, 12/15 → 12세이상/15세이상, 18/19/R → 청소년관람불가. 값이 없으면 null(배지 숨김).
- */
-@Composable
-private fun certificationStyle(certification: String): CertificationStyle? =
-    when (val cert = certification.trim().uppercase()) {
-        "" -> null
-        "ALL" -> CertificationStyle("ALL", CertAllColor, stringResource(R.string.detail_cert_all))
-        "18", "19", "R" -> CertificationStyle("19+", CertAdultColor, stringResource(R.string.detail_cert_adult))
-        "12" -> CertificationStyle("12+", Cert12Color, stringResource(R.string.detail_cert_age, cert))
-        else -> CertificationStyle("$cert+", Cert15Color, stringResource(R.string.detail_cert_age, cert))
-    }
 
 /** 영화 상세 화면. 데이터는 전부 파라미터로 받는다(상태 없음). */
 @Composable
@@ -346,21 +318,21 @@ private fun DetailHero(
 /** 관람 등급: 색 배지(15+) + 문구(15세이상). 등급 값이 없으면 아무것도 그리지 않는다. */
 @Composable
 private fun CertificationBadge(certification: String) {
-    val style = certificationStyle(certification) ?: return
+    val grade = CertificationGrade.from(certification) ?: return
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = style.badgeText,
+            text = grade.badgeText,
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
-                .background(style.badgeColor)
+                .background(grade.color)
                 .padding(horizontal = MovieSpacing.space4, vertical = MovieSpacing.space2),
             style = MovieTheme.typography.meta.copy(fontWeight = FontWeight.Bold),
             color = MovieTheme.colors.white,
         )
         Spacer(modifier = Modifier.width(MovieSpacing.space8))
         Text(
-            text = style.label,
+            text = stringResource(grade.labelRes),
             style = MovieTheme.typography.meta,
             color = MovieTheme.colors.subText,
         )
