@@ -34,6 +34,8 @@ dependencies {
     implementation(project(":core:presentation"))
     implementation(project(":core:designsystem"))
 
+    implementation(project(":domain:movie"))
+
     implementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.androidx.compose.ui)

@@ -2,8 +2,8 @@ package com.mosstis.movierx.feature.bookmark
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,12 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,28 +27,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
+import com.mosstis.movierx.feature.bookmark.model.BookmarkDayUiModel
 import com.mosstis.movierx.feature.bookmark.model.BookmarkMovieUiModel
-import com.mosstis.movierx.feature.bookmark.model.BookmarkPrescriptionUiModel
 
 private val CardShape = RoundedCornerShape(16.dp)
 private val PosterShape = RoundedCornerShape(6.dp)
 private val PosterWidth = 64.dp
 private val PosterHeight = 92.dp // 2:3 포스터 비율
-private val MoodDotSize = 8.dp
 
 @Composable
 fun BookmarkScreen(
@@ -59,8 +52,12 @@ fun BookmarkScreen(
     modifier: Modifier = Modifier,
 ) {
     BookmarkContent(
-        totalCount = 0,
-        prescriptions = emptyList(),
+        totalCount = uiState.totalCount,
+        days = uiState.days,
+        // Contract(Action)를 아는 곳은 여기 한 곳. 아래로는 "클릭됐다" 콜백만 내려준다
+        onMovieClick = { movie ->
+            onAction(BookmarkContract.Action.ClickMovie(mediaType = movie.mediaType, itemId = movie.id))
+        },
         modifier = modifier,
     )
 }
@@ -68,8 +65,9 @@ fun BookmarkScreen(
 /** 보관함 화면. 데이터는 전부 파라미터로 받는다(상태 없음). */
 @Composable
 internal fun BookmarkContent(
-    totalCount: Int,                                     // 처방 12건
-    prescriptions: List<BookmarkPrescriptionUiModel>,    // 처방 카드 목록 (최신순)
+    totalCount: Int,                     // 총 12편
+    days: List<BookmarkDayUiModel>,      // 날짜별 카드 목록 (최신순)
+    onMovieClick: (BookmarkMovieUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -89,14 +87,17 @@ internal fun BookmarkContent(
             contentPadding = PaddingValues(vertical = MovieSpacing.space16),
             verticalArrangement = Arrangement.spacedBy(MovieSpacing.groupGap),
         ) {
-            items(items = prescriptions, key = { it.issueNumber }) { prescription ->
-                PrescriptionCard(prescription = prescription)
+            items(items = days, key = { it.dayKey }) { day ->
+                BookmarkDayCard(
+                    day = day,
+                    onMovieClick = onMovieClick,
+                )
             }
         }
     }
 }
 
-/** "보관함" 제목 + 오른쪽 "처방 12건". */
+/** "보관함" 제목 + 오른쪽 "총 12편". */
 @Composable
 private fun BookmarkHeader(totalCount: Int) {
     Row(
@@ -119,9 +120,12 @@ private fun BookmarkHeader(totalCount: Int) {
     }
 }
 
-/** 처방 한 건 카드: 날짜/교부번호 → 점선 → 기분·복용 → 영화 목록. */
+/** 하루치 카드: 날짜/편수 → 점선 → 그날 저장한 영화 목록. */
 @Composable
-private fun PrescriptionCard(prescription: BookmarkPrescriptionUiModel) {
+private fun BookmarkDayCard(
+    day: BookmarkDayUiModel,
+    onMovieClick : (BookmarkMovieUiModel) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -135,13 +139,17 @@ private fun PrescriptionCard(prescription: BookmarkPrescriptionUiModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = prescription.title,
+                text = if (day.showYear) {
+                    stringResource(R.string.bookmark_day_title_with_year, day.year, day.month, day.day)
+                } else {
+                    stringResource(R.string.bookmark_day_title, day.month, day.day)
+                },
                 modifier = Modifier.weight(1f),
                 style = MovieTheme.typography.sectionTitle,
                 color = MovieTheme.colors.white,
             )
             Text(
-                text = prescription.issueNumber,
+                text = stringResource(R.string.bookmark_day_count, day.movies.size),
                 style = MovieTheme.typography.meta,
                 color = MovieTheme.colors.subText,
             )
@@ -153,13 +161,11 @@ private fun PrescriptionCard(prescription: BookmarkPrescriptionUiModel) {
             modifier = Modifier.padding(MovieSpacing.space16),
             verticalArrangement = Arrangement.spacedBy(MovieSpacing.groupGap),
         ) {
-            MoodAndTakenRow(
-                moodLabel = prescription.moodLabel,
-                moodColor = prescription.moodColor,
-                takenTitle = prescription.takenTitle,
-            )
-            prescription.movies.forEach { movie ->
-                BookmarkMovieRow(movie = movie)
+            day.movies.forEach { movie ->
+                BookmarkMovieRow(
+                    movie = movie,
+                    onClick = { onMovieClick(movie) },
+                )
             }
         }
     }
@@ -184,62 +190,16 @@ private fun DashedDivider() {
     }
 }
 
-/** 왼쪽 "● 지쳤어요", 오른쪽 "복용 리틀 포레스트"(제목만 흰색 굵게) 또는 "복용 안 함". */
-@Composable
-private fun MoodAndTakenRow(
-    moodLabel: String,
-    moodColor: Color,
-    takenTitle: String?,
-) {
-    val colors = MovieTheme.colors
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(MoodDotSize)
-                .background(moodColor, CircleShape),
-        )
-        Spacer(modifier = Modifier.width(MovieSpacing.space8))
-        Text(
-            text = moodLabel,
-            modifier = Modifier.weight(1f),
-            style = MovieTheme.typography.meta,
-            color = colors.subText,
-        )
-
-        if (takenTitle == null) {
-            Text(
-                text = stringResource(R.string.bookmark_not_taken),
-                style = MovieTheme.typography.meta,
-                color = colors.subText,
-            )
-        } else {
-            val takenLabel = stringResource(R.string.bookmark_taken)
-            Text(
-                text = buildAnnotatedString {
-                    append(takenLabel)
-                    append(" ")
-                    withStyle(SpanStyle(color = colors.white, fontWeight = FontWeight.Bold)) {
-                        append(takenTitle)
-                    }
-                },
-                style = MovieTheme.typography.meta,
-                color = colors.subText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 /** 영화 한 줄: 왼쪽 포스터, 오른쪽 제목(1줄) + 줄거리(2줄). */
 @Composable
-private fun BookmarkMovieRow(movie: BookmarkMovieUiModel) {
+private fun BookmarkMovieRow(
+    movie: BookmarkMovieUiModel,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
@@ -278,17 +238,18 @@ private fun BookmarkMovieRow(movie: BookmarkMovieUiModel) {
 private fun BookmarkContentPreview() {
     MovieTheme {
         val movies = listOf(
-            BookmarkMovieUiModel(1, "리틀 포레스트", "도시에서 지친 혜원은 고향 집으로 내려와 직접 기른 작물로 사계절 밥을 지어 먹는다.", ""),
-            BookmarkMovieUiModel(2, "카모메 식당", "헬싱키 골목의 작은 일본 식당, 손님 없는 가게에 하나둘 사람들이 모여든다.", ""),
-            BookmarkMovieUiModel(3, "패터슨", "버스 운전사 패터슨의 평범한 일주일, 그리고 그가 매일 쓰는 시.", ""),
+            BookmarkMovieUiModel(1, "리틀 포레스트", "도시에서 지친 혜원은 고향 집으로 내려와 직접 기른 작물로 사계절 밥을 지어 먹는다.", "", "movie"),
+            BookmarkMovieUiModel(2, "카모메 식당", "헬싱키 골목의 작은 일본 식당, 손님 없는 가게에 하나둘 사람들이 모여든다.", "", "movie"),
+            BookmarkMovieUiModel(3, "패터슨", "버스 운전사 패터슨의 평범한 일주일, 그리고 그가 매일 쓰는 시.", "", "movie"),
         )
         BookmarkContent(
-            totalCount = 12,
-            prescriptions = listOf(
-                BookmarkPrescriptionUiModel("1102-0031", "11월 2일 저녁분", "지쳤어요", MovieTheme.colors.moodTired, "리틀 포레스트", movies),
-                BookmarkPrescriptionUiModel("1101-0012", "11월 1일 밤분", "심심해요", MovieTheme.colors.moodBored, "나이브스 아웃", movies),
-                BookmarkPrescriptionUiModel("1029-0004", "10월 29일 새벽분", "불안해요", MovieTheme.colors.moodAnxious, null, movies),
+            totalCount = 6,
+            days = listOf(
+                BookmarkDayUiModel(20261117, 2026, 11, 17, showYear = false, movies = movies),
+                BookmarkDayUiModel(20261102, 2026, 11, 2, showYear = false, movies = movies.take(2)),
+                BookmarkDayUiModel(20251229, 2025, 12, 29, showYear = true, movies = movies.take(1)),
             ),
+            onMovieClick = {},
         )
     }
 }

@@ -1,6 +1,7 @@
 <resources>
     <string name="bookmark_title">보관함</string>
-    <string name="bookmark_total_count">처방 %1$d건</string>
-    <string name="bookmark_taken">복용</string>
-    <string name="bookmark_not_taken">복용 안 함</string>
+    <string name="bookmark_total_count">총 %1$d편</string>
+    <string name="bookmark_day_title">%1$d월 %2$d일</string>
+    <string name="bookmark_day_title_with_year">%1$d년 %2$d월 %3$d일</string>
+    <string name="bookmark_day_count">%1$d편</string>
 </resources>

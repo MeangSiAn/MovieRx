@@ -104,7 +104,9 @@ fun AppNavHost(
                     selectedTab = MainTab.BOOKMARK,
                     onTabClick = { backStack.selectTab(it) },
                 ) {
-                    BookmarkRoute()
+                    BookmarkRoute(
+                        onNavigateToDetail = { mediaType, itemId -> backStack.add(Detail(mediaType, itemId)) }
+                    )
                 }
             }
             entry<Setting> {
