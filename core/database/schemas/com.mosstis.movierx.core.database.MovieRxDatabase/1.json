@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "47ab94960807ee5d42522e8c1be7c133",
+    "identityHash": "957080b561bd5b08f05ff2842ec88a22",
     "entities": [
       {
         "tableName": "bookmark",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`item_id` INTEGER NOT NULL, `media_type` TEXT NOT NULL, `title` TEXT NOT NULL, `poster_url` TEXT NOT NULL, `saved_at` INTEGER NOT NULL, PRIMARY KEY(`item_id`, `media_type`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`item_id` INTEGER NOT NULL, `media_type` TEXT NOT NULL, `title` TEXT NOT NULL, `overView` TEXT NOT NULL, `poster_url` TEXT NOT NULL, `saved_at` INTEGER NOT NULL, PRIMARY KEY(`item_id`, `media_type`))",
         "fields": [
           {
             "fieldPath": "itemId",
@@ -23,6 +23,12 @@
           {
             "fieldPath": "title",
             "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "overView",
+            "columnName": "overView",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -50,7 +56,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '47ab94960807ee5d42522e8c1be7c133')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '957080b561bd5b08f05ff2842ec88a22')"
     ]
   }
 }

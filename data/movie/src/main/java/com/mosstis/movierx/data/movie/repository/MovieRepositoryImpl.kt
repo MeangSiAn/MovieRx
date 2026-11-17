@@ -1,18 +1,26 @@
 package com.mosstis.movierx.data.movie.repository
 
+import com.mosstis.movierx.core.database.dao.BookmarkDao
 import com.mosstis.movierx.core.network.MovieApi
 import com.mosstis.movierx.core.network.safeApiCall
 import com.mosstis.movierx.data.movie.mapper.toDomain
+import com.mosstis.movierx.data.movie.mapper.toEntity
 import com.mosstis.movierx.domain.movie.model.MovieDetail
 import com.mosstis.movierx.domain.movie.model.RecommendMovieData
+import com.mosstis.movierx.domain.movie.model.RequestBookMark
 import com.mosstis.movierx.domain.movie.model.RequestConnectionMovie
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
+import com.mosstis.movierx.domain.movie.model.ResponseBookMark
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class MovieRepositoryImpl @Inject constructor(
-    private val movieApi: MovieApi
+    private val movieApi: MovieApi,
+    private val movieDao : BookmarkDao
 ) : MovieRepository {
+    /** 추천 영화 조회 **/
     override suspend fun getRecommendMovie(req : RequestRecommendMovie): RecommendMovieData {
         return safeApiCall {
             movieApi.getRecommendMovie(
@@ -30,12 +38,14 @@ class MovieRepositoryImpl @Inject constructor(
         }.toDomain()
     }
 
+    /** 영화 상세 조회 **/
     override suspend fun getMovieDetail(mediaType: String, itemId: Int): MovieDetail {
         return safeApiCall {
             movieApi.getMovieDetail(mediaType, itemId).toDomain()
         }
     }
 
+    /** 연관 영화 조회 **/
     override suspend fun getConnectionMovie(req : RequestConnectionMovie): RecommendMovieData {
         return safeApiCall {
             movieApi.getConnectionMovie(
@@ -45,5 +55,31 @@ class MovieRepositoryImpl @Inject constructor(
                 provider = req.provider.joinToString(",").ifEmpty { null },
             )
         }.toDomain()
+    }
+
+    /** BookMark 저장 (Room) **/
+    override suspend fun saveBookMark(req: RequestBookMark) {
+        movieDao.upsert(req.toEntity())
+    }
+
+    /** BookMark 제거 (Room) **/
+    override suspend fun deleteBookMark(itemId: Int, mediaType: String) {
+        movieDao.delete(itemId, mediaType)
+    }
+
+    /** 특정 북마크 정보 가져오기 (Room) **/
+    override fun getTargetBookMark(itemId: Int, mediaType: String) : Flow<ResponseBookMark?> {
+        val result = movieDao.getTargetBookMark(itemId, mediaType).map {
+            it?.toDomain()
+        }
+        return result
+    }
+
+    /** 모든 북마크 가져오기 **/
+    override fun getBookMarkList(): Flow<List<ResponseBookMark>> {
+        val result = movieDao.getBookMarkList().map { entities ->
+            entities.map { it.toDomain() }
+        }
+        return result
     }
 }

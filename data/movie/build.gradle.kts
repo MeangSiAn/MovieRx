@@ -27,6 +27,7 @@ hilt {
 dependencies {
     implementation(project(":domain:movie"))
     implementation(project(":core:network"))
+    implementation(project(":core:database"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
