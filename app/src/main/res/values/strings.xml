@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MovieRx</string>
+    <string name="app_name">영화처방전</string>
 
     <!-- 하단 탭 -->
     <string name="tab_prescription">처방</string>
