@@ -1,16 +1,18 @@
 package com.mosstis.movierx.feature.detail
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
+import com.mosstis.movierx.domain.movie.model.RequestBookMark
 import com.mosstis.movierx.domain.movie.model.RequestConnectionMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
-import com.mosstis.movierx.feature.detail.DetailContract.Effect.*
+import com.mosstis.movierx.feature.detail.DetailContract.Effect.OpenUrl
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 //@AssistedInject로 만드는 ViewModel은 Hilt가 혼자 생성할 수 없음
 @HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
@@ -18,7 +20,8 @@ class DetailViewModel @AssistedInject constructor(
     @Assisted private val mediaType : String,
     @Assisted private val itemId : Int,
     private val movieRepository : MovieRepository,
-    private val providerRepository : ProviderRepository
+    private val providerRepository : ProviderRepository,
+
 ) :
     BaseViewModel<
         DetailContract.State,
@@ -29,7 +32,7 @@ class DetailViewModel @AssistedInject constructor(
     ) {
 
     init {
-        getMoveDetail()
+        getMovieDetail()
     }
 
     /** mediaType/itemId처럼 실행 중에 정해지는 값을 받아 ViewModel을 만드는 Factory (Hilt가 구현체를 생성) **/
@@ -41,7 +44,7 @@ class DetailViewModel @AssistedInject constructor(
     override fun handleAction(action: DetailContract.Action) {
         when(action) {
             DetailContract.Action.GetMoveDetail -> {
-                getMoveDetail()
+                getMovieDetail()
             }
 
             DetailContract.Action.GoLink -> {
@@ -64,21 +67,26 @@ class DetailViewModel @AssistedInject constructor(
             is DetailContract.Action.SelectOtt -> {
                 val state = currentState as? DetailContract.State.Success ?: return
                 updateState { state.copy(showSelectLink = false) }
-                sendEffect(DetailContract.Effect.OpenUrl(action.link))
+                sendEffect(OpenUrl(action.link))
             }
 
             DetailContract.Action.DismissSelect -> {
                 val state = currentState as? DetailContract.State.Success ?: return
                 updateState { state.copy(showSelectLink = false) }
             }
+
+            DetailContract.Action.SaveBookMark -> saveBookMark()
+            DetailContract.Action.DeleteBookMark -> deleteBookMark()
         }
     }
 
-    private fun getMoveDetail() {
+    /** 영화 상세 가져오기 + Room 북마크 정보 옵저빙 **/
+    private fun getMovieDetail() {
         updateState { DetailContract.State.Loading }
         launchCatching(
             onError = { updateState { DetailContract.State.Failed } },
         ) {
+
             // async는 반드시 coroutineScope 안에서 - 자식 예외가 launchCatching의 catch로 전달되도록
             coroutineScope {
                 // 구독 OTT(DataStore)와 상세(API)는 서로 독립이므로 병렬 실행
@@ -88,6 +96,17 @@ class DetailViewModel @AssistedInject constructor(
 
                 // 1차 반영: 상세가 오자마자 화면 전환 (연관 영화는 아직 빈 목록)
                 updateState { DetailContract.State.Success(movie = result, userOtts = subscribeOtt) }
+
+                // Room에서 저장정보를 가져오자
+                launch {
+                    movieRepository.getTargetBookMark(itemId, mediaType).collect {
+                        updateState {
+                            (this as? DetailContract.State.Success)
+                                ?.copy(isBookMarked = it != null)
+                                ?: this
+                        }
+                    }
+                }
 
                 // 연관 영화는 상세 응답의 id가 필요하므로 상세 이후에 호출
                 val request = RequestConnectionMovie(
@@ -109,6 +128,34 @@ class DetailViewModel @AssistedInject constructor(
                         ?: this
                 }
             }
+        }
+    }
+
+    /** Room에 북마크 영화 정보 저장 **/
+    private fun saveBookMark() {
+        val state = (currentState as? DetailContract.State.Success)?.movie
+        state?.let {
+            val req = RequestBookMark(
+                id = state.id,
+                mediaType = mediaType,
+                poster = state.poster,
+                title = state.title,
+                overView = state.content,
+                savedAt = System.currentTimeMillis()
+            )
+
+            launchCatching(
+                onError = {}
+            ) {
+                movieRepository.saveBookMark(req)
+            }
+        }
+    }
+    private fun deleteBookMark() {
+        launchCatching(
+            onError = {}
+        ) {
+            movieRepository.deleteBookMark(itemId, mediaType)
         }
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -114,6 +115,14 @@ fun DetailScreen(
                 recommendMovies = uiState.connectionMovie?.toUiModels() ?: emptyList(),
                 trailer = uiState.movie.trailer?.toUiModel(),
                 watchLinkProviderName = "",
+                isSaved = uiState.isBookMarked,
+                onSaveClick = {
+                    if(uiState.isBookMarked) {
+                        onAction(DetailContract.Action.DeleteBookMark)
+                    } else {
+                        onAction(DetailContract.Action.SaveBookMark)
+                    }
+                }, // TODO: 저장/해제 Action 연결
                 onWatchLinkClick = { onAction(DetailContract.Action.GoLink) },
                 onBackClick = onBackClick,
                 modifier = modifier,
@@ -145,6 +154,8 @@ internal fun DetailContent(
     recommendMovies : List<DetailRecommendUiModel>, // 연관 영화
     trailer : DetailTrailerUiModel?,              // 예고편 (없으면 섹션 숨김)
     watchLinkProviderName: String,               // 하단 버튼 "넷플릭스 시청 링크 열기"
+    isSaved: Boolean,                            // 보관함 저장 여부 (상단 바 북마크 아이콘)
+    onSaveClick: () -> Unit,
     onWatchLinkClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -217,7 +228,7 @@ internal fun DetailContent(
                 }
             }
 
-            // 3층: 상단 바 (뒤로가기 + 제목). 맨 위라 본문이 올라와도 항상 보이고 눌린다.
+            // 3층: 상단 바 (뒤로가기 + 제목 + 저장). 맨 위라 본문이 올라와도 항상 보이고 눌린다.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -225,7 +236,8 @@ internal fun DetailContent(
                     .drawBehind { drawRect(bgColor.copy(alpha = collapseFraction())) }
                     .statusBarsPadding()
                     .height(TopBarHeight)
-                    .padding(start = MovieSpacing.screenHorizontal - MovieSpacing.space12),
+                    // IconButton은 터치 영역(48dp)이 아이콘보다 커서, 그만큼 빼야 아이콘이 화면 여백에 맞는다
+                    .padding(horizontal = MovieSpacing.screenHorizontal - MovieSpacing.space12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBackClick) {
@@ -245,6 +257,10 @@ internal fun DetailContent(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                SaveButton(
+                    isSaved = isSaved,
+                    onClick = onSaveClick,
+                )
             }
         }
 
@@ -257,6 +273,27 @@ internal fun DetailContent(
                     horizontal = MovieSpacing.screenHorizontal,
                     vertical = MovieSpacing.space16,
                 ),
+        )
+    }
+}
+
+/** 보관함 저장 토글. 저장되면 채운 북마크, 아니면 테두리 북마크. */
+@Composable
+private fun SaveButton(
+    isSaved: Boolean,
+    onClick: () -> Unit,
+) {
+    // IconToggleButton: 접근성에서 "저장하기, 선택됨/선택 안 됨"으로 읽힌다
+    IconToggleButton(
+        checked = isSaved,
+        onCheckedChange = { onClick() },
+    ) {
+        Icon(
+            painter = painterResource(
+                if (isSaved) DesignSystemR.drawable.ic_bookmark_filled else DesignSystemR.drawable.ic_bookmark,
+            ),
+            contentDescription = stringResource(R.string.detail_save),
+            tint = MovieTheme.colors.white,
         )
     }
 }
@@ -678,6 +715,8 @@ private fun DetailContentPreview() {
             ),
             trailer = DetailTrailerUiModel(key = "yoilHfqA8PQ", name = "공식 티저 예고편"),
             watchLinkProviderName = "넷플릭스",
+            isSaved = false,
+            onSaveClick = {},
             onWatchLinkClick = {},
             onBackClick = {},
         )
