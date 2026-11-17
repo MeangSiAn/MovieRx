@@ -59,6 +59,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.mosstis.movierx.core.designsystem.component.MovieButton
+import com.mosstis.movierx.core.designsystem.component.MovieLoading
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.detail.model.CertificationGrade
@@ -86,7 +87,9 @@ fun DetailScreen(
 ) {
     when(uiState) {
         DetailContract.State.Failed -> {}
-        DetailContract.State.Loading -> {}
+        DetailContract.State.Loading -> {
+            MovieLoading(modifier = modifier)
+        }
         is DetailContract.State.Success -> {
             val providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet())
             DetailContent(
