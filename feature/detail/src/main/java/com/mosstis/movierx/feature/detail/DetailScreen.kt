@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.detail
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -93,6 +94,11 @@ fun DetailScreen(
         }
         is DetailContract.State.Success -> {
             val providers = uiState.movie.otts.toUiModels(subscribedIds = uiState.userOtts.map { it.toInt() }.toSet())
+
+            // 1,2차 updateState로 리컴포지션이 2번되서 remember 처리로 불필요한 리컴포지션은 막자
+            val directorList = remember(uiState.movie.directors) { uiState.movie.directors.toUiModels() }
+            val castList = remember(uiState.movie.cast) { uiState.movie.cast.toUiModels() }
+
             DetailContent(
                 backdropUrl = uiState.movie.poster,
                 title = uiState.movie.title,
@@ -110,8 +116,8 @@ fun DetailScreen(
                 certification = uiState.movie.certification,
                 overview = uiState.movie.content,
                 providers = providers,
-                directorList = uiState.movie.directors.toUiModels(),
-                castList = uiState.movie.cast.toUiModels(),
+                directorList = directorList,
+                castList = castList,
                 recommendMovies = uiState.connectionMovie?.toUiModels() ?: emptyList(),
                 trailer = uiState.movie.trailer?.toUiModel(),
                 watchLinkProviderName = "",
@@ -465,7 +471,9 @@ private fun WatchProviderList(providers: List<DetailWatchProviderUiModel>) {
 /** 감독 정보 **/
 @Composable
 fun DirectorView(modifier: Modifier = Modifier, directors : List<DetailCastUiModel>) {
-    CastListView(humanList = directors, titleText = stringResource(R.string.detail_director_title))
+    if(directors.isNotEmpty()) {
+        CastListView(humanList = directors, titleText = stringResource(R.string.detail_director_title))
+    }
 }
 
 /** 출연진 정보 **/
