@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+val versionMajor = 1   // 정규
+val versionHotfix = 0  // 핫픽스
+val versionQa = 0      // QA
+
 android {
     namespace = "com.mosstis.movierx"
     compileSdk {
@@ -16,17 +20,17 @@ android {
         applicationId = "com.mosstis.movierx"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = versionMajor * 10_000 + versionHotfix * 100 + versionQa
+        versionName = "$versionMajor.$versionHotfix.$versionQa"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = true
+            isShrinkResources = true   // 안 쓰는 리소스까지 제거
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
@@ -35,6 +39,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -55,6 +60,7 @@ dependencies {
     implementation(project(":data:movie"))
 
     implementation(project(":core:designsystem"))
+    implementation(project(":core:common"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
