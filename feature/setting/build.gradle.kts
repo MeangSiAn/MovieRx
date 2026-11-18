@@ -33,6 +33,7 @@ hilt {
 dependencies {
     implementation(project(":core:presentation"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:common"))
 
     implementation(platform(libs.androidx.compose.bom))
 

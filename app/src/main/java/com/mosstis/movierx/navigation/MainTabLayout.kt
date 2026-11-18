@@ -16,7 +16,7 @@ import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 enum class MainTab {
     PRESCRIPTION, // 처방 (Receipt)
     BOOKMARK,     // 보관함 (Bookmark)
-    SETTING,      // MY (Setting)
+    SETTING,      // 설정 (Setting)
 }
 
 /**

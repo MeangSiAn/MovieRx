@@ -1,0 +1,12 @@
+<resources>
+    <string name="setting_title">설정</string>
+
+    <string name="setting_my_ott">내 OTT</string>
+    <string name="setting_clear_history">처방 기록 모두 지우기</string>
+    <string name="setting_contact">문의하기</string>
+    <string name="setting_terms">이용약관</string>
+    <string name="setting_privacy">개인정보 처리방침</string>
+    <string name="setting_data_source">데이터 출처</string>
+    <string name="setting_data_source_value">TMDB, JustWatch</string>
+    <string name="setting_version">버전 %1$s</string>
+</resources>
