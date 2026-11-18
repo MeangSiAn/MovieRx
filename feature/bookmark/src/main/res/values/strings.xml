@@ -1,7 +1,9 @@
 <resources>
     <string name="bookmark_title">보관함</string>
     <string name="bookmark_total_count">총 %1$d편</string>
-    <string name="bookmark_day_title">%1$d월 %2$d일</string>
-    <string name="bookmark_day_title_with_year">%1$d년 %2$d월 %3$d일</string>
+    <string name="bookmark_day_title">%1$d월 %2$d일 처방전</string>
+    <string name="bookmark_day_title_with_year">%1$d년 %2$d월 %3$d일 처방전</string>
     <string name="bookmark_day_count">%1$d편</string>
+    <string name="bookmark_empty_title">아직 보관한 처방전이 없어요</string>
+    <string name="bookmark_empty_desc">영화 상세에서 북마크를 누르면\n여기에 날짜별로 모아 둘게요</string>
 </resources>

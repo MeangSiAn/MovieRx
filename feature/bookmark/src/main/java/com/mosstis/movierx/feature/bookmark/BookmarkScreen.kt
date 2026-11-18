@@ -16,21 +16,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,7 +44,9 @@ import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.bookmark.model.BookmarkDayUiModel
 import com.mosstis.movierx.feature.bookmark.model.BookmarkMovieUiModel
+import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 
+private val EmptyIconSize = 48.dp
 private val CardShape = RoundedCornerShape(16.dp)
 private val PosterShape = RoundedCornerShape(6.dp)
 private val PosterWidth = 64.dp
@@ -82,18 +89,53 @@ internal fun BookmarkContent(
     ) {
         BookmarkHeader(totalCount = totalCount)
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(vertical = MovieSpacing.space16),
-            verticalArrangement = Arrangement.spacedBy(MovieSpacing.groupGap),
-        ) {
-            items(items = days, key = { it.dayKey }) { day ->
-                BookmarkDayCard(
-                    day = day,
-                    onMovieClick = onMovieClick,
-                )
+        if(days.isEmpty()) {
+            BookmarkEmpty(modifier = Modifier.weight(1f))
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(vertical = MovieSpacing.space16),
+                verticalArrangement = Arrangement.spacedBy(MovieSpacing.groupGap),
+            ) {
+                items(items = days, key = { it.dayKey }) { day ->
+                    BookmarkDayCard(
+                        day = day,
+                        onMovieClick = onMovieClick,
+                    )
+                }
             }
         }
+    }
+}
+
+/** 저장한 영화가 하나도 없을 때. 헤더 아래 남은 공간 가운데에 아이콘 + 안내 문구. */
+@Composable
+private fun BookmarkEmpty(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = painterResource(DesignSystemR.drawable.ic_bookmark),
+            contentDescription = null,
+            modifier = Modifier.size(EmptyIconSize),
+            tint = MovieTheme.colors.subText,
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space16))
+        Text(
+            text = stringResource(R.string.bookmark_empty_title),
+            style = MovieTheme.typography.sectionTitle,
+            color = MovieTheme.colors.white,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(MovieSpacing.space8))
+        Text(
+            text = stringResource(R.string.bookmark_empty_desc),
+            style = MovieTheme.typography.meta,
+            color = MovieTheme.colors.subText,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -249,6 +291,18 @@ private fun BookmarkContentPreview() {
                 BookmarkDayUiModel(20261102, 2026, 11, 2, showYear = false, movies = movies.take(2)),
                 BookmarkDayUiModel(20251229, 2025, 12, 29, showYear = true, movies = movies.take(1)),
             ),
+            onMovieClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 700)
+@Composable
+private fun BookmarkEmptyPreview() {
+    MovieTheme {
+        BookmarkContent(
+            totalCount = 0,
+            days = emptyList(),
             onMovieClick = {},
         )
     }
