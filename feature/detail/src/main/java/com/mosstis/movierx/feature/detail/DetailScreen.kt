@@ -52,6 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,7 +89,13 @@ fun DetailScreen(
     modifier: Modifier = Modifier,
 ) {
     when(uiState) {
-        DetailContract.State.Failed -> {}
+        DetailContract.State.Failed -> {
+            DetailFailed(
+                onRetryClick = { onAction(DetailContract.Action.GetMoveDetail) },
+                onBackClick = onBackClick,
+                modifier = modifier,
+            )
+        }
         DetailContract.State.Loading -> {
             MovieLoading(modifier = modifier)
         }
@@ -128,7 +135,7 @@ fun DetailScreen(
                     } else {
                         onAction(DetailContract.Action.SaveBookMark)
                     }
-                }, // TODO: 저장/해제 Action 연결
+                },
                 onWatchLinkClick = { onAction(DetailContract.Action.GoLink) },
                 onBackClick = onBackClick,
                 modifier = modifier,
@@ -143,6 +150,69 @@ fun DetailScreen(
                 )
             }
         }
+    }
+}
+
+/** 상세 불러오기 실패: 뒤로가기 + 안내 문구 + 다시 시도. (Success 화면의 상단 바는 여기 없으므로 뒤로가기를 따로 둔다) */
+@Composable
+private fun DetailFailed(
+    onRetryClick: () -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MovieTheme.colors.mainBg)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Box(
+            modifier = Modifier
+                .height(TopBarHeight)
+                .padding(start = MovieSpacing.screenHorizontal - MovieSpacing.space12),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    painter = painterResource(DesignSystemR.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.detail_back),
+                    tint = MovieTheme.colors.white,
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = MovieSpacing.screenHorizontal),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.detail_failed_title),
+                style = MovieTheme.typography.sectionTitle,
+                color = MovieTheme.colors.white,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(MovieSpacing.space8))
+            Text(
+                text = stringResource(R.string.detail_failed_desc),
+                style = MovieTheme.typography.body,
+                color = MovieTheme.colors.subText,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        MovieButton(
+            text = stringResource(R.string.detail_failed_retry),
+            onClick = onRetryClick,
+            modifier = Modifier.padding(
+                horizontal = MovieSpacing.screenHorizontal,
+                vertical = MovieSpacing.space16,
+            ),
+        )
     }
 }
 
@@ -687,6 +757,14 @@ fun RecommendMovieView(modifier: Modifier = Modifier, recommendMovies : List<Det
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0A0B0D, heightDp = 640)
+@Composable
+private fun DetailFailedPreview() {
+    MovieTheme {
+        DetailFailed(onRetryClick = {}, onBackClick = {})
     }
 }
 

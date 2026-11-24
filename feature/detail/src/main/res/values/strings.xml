@@ -1,6 +1,11 @@
 <resources>
     <string name="detail_back">뒤로가기</string>
     <string name="detail_save">저장하기</string>
+
+    <!-- 불러오기 실패 -->
+    <string name="detail_failed_title">영화 정보를 불러오지 못했어요</string>
+    <string name="detail_failed_desc">네트워크 상태를 확인하고 다시 시도해 주세요</string>
+    <string name="detail_failed_retry">다시 시도</string>
     <string name="detail_more">더보기</string>
     <string name="detail_fold">접기</string>
     <string name="detail_where_to_watch">볼 수 있는 곳</string>
