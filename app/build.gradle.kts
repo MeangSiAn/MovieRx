@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,6 +11,13 @@ plugins {
 val versionMajor = 1   // 정규
 val versionHotfix = 0  // 핫픽스
 val versionQa = 0      // QA
+
+//////
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if(file.exists()) file.inputStream().use { load(it) }
+}
+//////
 
 android {
     namespace = "com.mosstis.movierx"
@@ -26,11 +35,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = localProperties.getProperty("RELEASE_STORE_FILE")
+            // 키가 없는 환경(다른 PC 등)에서도 debug 빌드는 되도록, 값이 있을 때만 설정
+            if (storePath != null) {
+                storeFile = file(storePath)
+                storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD")
+                keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true   // 안 쓰는 리소스까지 제거
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
