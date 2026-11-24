@@ -17,4 +17,5 @@ interface MovieRepository {
     suspend fun deleteBookMark(itemId : Int, mediaType: String)
     fun getTargetBookMark(itemId : Int, mediaType: String) : Flow<ResponseBookMark?> // 특정 북마크 정보 가져오기
     fun getBookMarkList() : Flow<List<ResponseBookMark>> // 모든 북마크 들고오기
+    suspend fun deleteAllBookmark()
 }

@@ -82,4 +82,9 @@ class MovieRepositoryImpl @Inject constructor(
         }
         return result
     }
+
+    /** 모든 북마크 삭제 **/
+    override suspend fun deleteAllBookmark() {
+        movieDao.deleteAll()
+    }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mosstis.movierx.core.designsystem.component.MovieLoading
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.core.designsystem.R as DesignSystemR
@@ -48,11 +49,18 @@ fun SettingScreen(
     onAction: (SettingContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if(uiState.isLoading) {
+        MovieLoading()
+    }
     SettingContent(
         myOttText = "",
         versionName = uiState.versionName,
-        onMyOttClick = {},
-        onClearHistoryClick = {},
+        onMyOttClick = {
+            onAction(SettingContract.Action.OnSelectOtt)
+        },
+        onClearHistoryClick = {
+            onAction(SettingContract.Action.OnDeleteBookMark)
+        },
         onContactClick = {
             onAction(SettingContract.Action.OnContactOpen)
         },

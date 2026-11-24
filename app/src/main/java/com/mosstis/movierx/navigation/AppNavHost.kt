@@ -114,7 +114,11 @@ fun AppNavHost(
                     selectedTab = MainTab.SETTING,
                     onTabClick = { backStack.selectTab(it) },
                 ) {
-                    SettingRoute()
+                    SettingRoute(
+                        onNavigateToOttSelect = {
+                            backStack.add(OttSelect)
+                        }
+                    )
                 }
             }
             entry<Detail> {

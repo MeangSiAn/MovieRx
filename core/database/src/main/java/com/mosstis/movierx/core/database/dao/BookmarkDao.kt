@@ -1,6 +1,7 @@
 package com.mosstis.movierx.core.database.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.mosstis.movierx.core.database.model.BookmarkEntity
@@ -26,4 +27,7 @@ interface BookmarkDao {
     // 저장한 영화 삭제
     @Query("DELETE FROM bookmark WHERE item_id = :itemId AND media_type = :mediaType")
     suspend fun delete(itemId : Int, mediaType: String)
+
+    @Query("DELETE FROM bookmark")
+    suspend fun deleteAll()
 }
