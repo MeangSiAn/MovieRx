@@ -2,6 +2,7 @@ package com.mosstis.movierx.data.movie.mapper
 
 import com.mosstis.movierx.core.network.model.TitleSummaryResponse
 import com.mosstis.movierx.core.network.model.TitleListResponse
+import com.mosstis.movierx.domain.movie.model.MovieGenre
 import com.mosstis.movierx.domain.movie.model.TitleSummary
 import com.mosstis.movierx.domain.movie.model.TitleList
 
@@ -25,6 +26,8 @@ internal fun TitleSummaryResponse.toDomain() : TitleSummary {
         runningTime = this.runtime ?: 0,
         smallPoster = posterSmall ?: "",
         largePoster = this.poster.orEmpty(),
+        backdrop = this.backdrop.orEmpty(),
+        genres = this.genres.map { MovieGenre(id = it.id, name = it.name) },
         ottList = this.ottList.map { it.toDomain() }
     )
 }

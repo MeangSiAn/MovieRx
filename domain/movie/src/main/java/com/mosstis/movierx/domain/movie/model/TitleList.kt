@@ -14,5 +14,7 @@ data class TitleSummary(
     val runningTime : Int,
     val smallPoster : String,
     val largePoster : String,
+    val backdrop : String,     // 가로 배경 이미지 (둘러보기 배너)
+    val genres : List<MovieGenre>,
     val ottList : List<Otts>
 )

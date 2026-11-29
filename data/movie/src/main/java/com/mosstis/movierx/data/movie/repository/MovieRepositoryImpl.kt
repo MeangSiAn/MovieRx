@@ -10,6 +10,7 @@ import com.mosstis.movierx.domain.movie.model.TitleList
 import com.mosstis.movierx.domain.movie.model.RequestBookMark
 import com.mosstis.movierx.domain.movie.model.RequestConnectionMovie
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
+import com.mosstis.movierx.domain.movie.model.RequestTitles
 import com.mosstis.movierx.domain.movie.model.ResponseBookMark
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,21 @@ class MovieRepositoryImpl @Inject constructor(
     private val movieApi: MovieApi,
     private val movieDao : BookmarkDao
 ) : MovieRepository {
+
+    /** 작품 목록 조회 (정렬 기준별) **/
+    override suspend fun getTitles(req: RequestTitles): TitleList {
+        return safeApiCall {
+            movieApi.getTitles(
+                count = req.count,
+                mediaType = req.mediaType,
+                sort = req.sort,
+                origin = req.origin,
+                available = req.available,
+                koTitle = req.koTitle
+            ).toDomain()
+        }
+    }
+
     /** 추천 영화 조회 **/
     override suspend fun getRecommendMovie(req : RequestRecommendMovie): TitleList {
         return safeApiCall {

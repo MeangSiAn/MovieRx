@@ -20,6 +20,18 @@ interface MovieApi {
     @GET("api/providers")
     suspend fun getProviders() : ProviderListResponse // OTT 리스트 가져오기
 
+    // 작품 목록 가져오기 (sort로 최신/인기/평점 정렬)
+    @GET("api/titles")
+    suspend fun getTitles(
+        @Query("limit") count : Int,
+        @Query("media_type") mediaType : String, // movie / tv / all
+        @Query("sort") sort : String, // 정렬
+        @Query("origin") origin : String?,     // null이면 파라미터 생략 → 국내 + 해외
+        @Query("available") available : Boolean,
+        @Query("ko_title") koTitle : Boolean,
+    ) : TitleListResponse
+
+    // 랜덤 영화 가져오기
     @GET("api/titles/random")
     suspend fun getRecommendMovie(
         @Query("media_type") mediaType : String, // movie / tv / all

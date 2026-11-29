@@ -16,4 +16,5 @@ abstract class RequestMovie {
     abstract val minRating : Int            // 최소 평점
     abstract val maxRuntime : Int?          // 최대 런닝 타임
     abstract val yearFrom : Int?
+    abstract val sort : String?
 }

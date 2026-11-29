@@ -10,4 +10,11 @@ object MovieQuery {
     // origin (생략하면 국내 + 해외)
     const val ORIGIN_KOREAN = "korean"
     const val ORIGIN_FOREIGN = "foreign"
+
+    // sort
+    const val SORT_POPULARITY = "popularity"
+    const val SORT_RATING = "rating"
+    const val SORT_LATEST = "latest"
+    const val SORT_OLDEST = "oldest"
+    const val SORT_VOTE = "vote"
 }
