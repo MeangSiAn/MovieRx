@@ -10,7 +10,7 @@ plugins {
 
 val versionMajor = 1   // 정규
 val versionHotfix = 0  // 핫픽스
-val versionQa = 0      // QA
+val versionQa = 1      // QA
 
 //////
 val localProperties = Properties().apply {
