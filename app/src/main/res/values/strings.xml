@@ -3,6 +3,7 @@
 
     <!-- 하단 탭 -->
     <string name="tab_prescription">처방</string>
+    <string name="tab_explore">둘러보기</string>
     <string name="tab_bookmark">보관함</string>
     <string name="tab_setting">설정</string>
 </resources>

@@ -28,6 +28,7 @@
             <option value="$PROJECT_DIR$/feature" />
             <option value="$PROJECT_DIR$/feature/bookmark" />
             <option value="$PROJECT_DIR$/feature/detail" />
+            <option value="$PROJECT_DIR$/feature/explore" />
             <option value="$PROJECT_DIR$/feature/ottselect" />
             <option value="$PROJECT_DIR$/feature/receipt" />
             <option value="$PROJECT_DIR$/feature/setting" />

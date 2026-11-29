@@ -77,6 +77,7 @@ dependencies {
     implementation(project(":feature:detail"))
     implementation(project(":feature:bookmark"))
     implementation(project(":feature:setting"))
+    implementation(project(":feature:explore"))
 
     implementation(project(":data:system"))
     implementation(project(":data:provider"))

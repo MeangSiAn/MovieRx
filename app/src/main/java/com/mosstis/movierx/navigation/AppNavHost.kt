@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.mosstis.movierx.feature.bookmark.BookmarkRoute
 import com.mosstis.movierx.feature.detail.DetailRoute
+import com.mosstis.movierx.feature.explore.ExploreRoute
 import com.mosstis.movierx.feature.ottselect.OttSelectRoute
 import com.mosstis.movierx.feature.receipt.ReceiptRoute
 import com.mosstis.movierx.feature.setting.SettingRoute
@@ -24,6 +25,9 @@ data object OttSelect : NavKey
 
 @Serializable
 data object Receipt : NavKey
+
+@Serializable
+data object Explore : NavKey
 
 @Serializable
 data object Bookmark : NavKey
@@ -51,6 +55,7 @@ private fun MutableList<NavKey>.replaceAll(key: NavKey) {
 private fun MutableList<NavKey>.selectTab(tab: MainTab) {
     val key = when (tab) {
         MainTab.PRESCRIPTION -> Receipt
+        MainTab.EXPLORE -> Explore
         MainTab.BOOKMARK -> Bookmark
         MainTab.SETTING -> Setting
     }
@@ -97,6 +102,14 @@ fun AppNavHost(
                     ReceiptRoute(
                         onNavigateToDetail = { mediaType, itemId -> backStack.add(Detail(mediaType, itemId)) }
                     )
+                }
+            }
+            entry<Explore> {
+                MainTabLayout(
+                    selectedTab = MainTab.EXPLORE,
+                    onTabClick = { backStack.selectTab(it) },
+                ) {
+                    ExploreRoute()
                 }
             }
             entry<Bookmark> {

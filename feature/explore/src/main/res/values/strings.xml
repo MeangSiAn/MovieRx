@@ -1,0 +1,13 @@
+<resources>
+    <string name="explore_title">둘러보기</string>
+    <string name="explore_search">검색</string>
+    <string name="explore_pick_label">처방전 PICK</string>
+
+    <!-- 콘텐츠 종류 탭 -->
+    <string name="explore_tab_all">전체</string>
+    <string name="explore_tab_movie">영화</string>
+    <string name="explore_tab_series">시리즈</string>
+
+    <string name="explore_top10_title">오늘의 TOP 10</string>
+    <string name="explore_more">더보기 ›</string>
+</resources>

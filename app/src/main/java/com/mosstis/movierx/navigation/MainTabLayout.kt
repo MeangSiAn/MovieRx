@@ -15,6 +15,7 @@ import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 /** 하단 탭. 탭을 추가할 때는 여기와 [MainTabLayout]의 탭바에 함께 넣는다. */
 enum class MainTab {
     PRESCRIPTION, // 처방 (Receipt)
+    EXPLORE,      // 둘러보기 (Explore)
     BOOKMARK,     // 보관함 (Bookmark)
     SETTING,      // 설정 (Setting)
 }
@@ -41,6 +42,12 @@ fun MainTabLayout(
                 onClick = { onTabClick(MainTab.PRESCRIPTION) },
                 icon = painterResource(DesignSystemR.drawable.ic_tab_prescription),
                 label = stringResource(R.string.tab_prescription),
+            )
+            MovieBottomBarItem(
+                selected = selectedTab == MainTab.EXPLORE,
+                onClick = { onTabClick(MainTab.EXPLORE) },
+                icon = painterResource(DesignSystemR.drawable.ic_tab_explore),
+                label = stringResource(R.string.tab_explore),
             )
             MovieBottomBarItem(
                 selected = selectedTab == MainTab.BOOKMARK,
