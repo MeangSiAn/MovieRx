@@ -1,7 +1,7 @@
 package com.mosstis.movierx.feature.detail.model
 
 import androidx.compose.runtime.Immutable
-import com.mosstis.movierx.domain.movie.model.RecommendMovie
+import com.mosstis.movierx.domain.movie.model.TitleSummary
 
 @Immutable
 data class DetailRecommendUiModel(
@@ -11,6 +11,6 @@ data class DetailRecommendUiModel(
     val point : Float,
     val poster : String,
 )
-fun List<RecommendMovie>.toUiModels() : List<DetailRecommendUiModel> = map {
+fun List<TitleSummary>.toUiModels() : List<DetailRecommendUiModel> = map {
     DetailRecommendUiModel(it.id, it.mediaType, it.title, it.point, it.largePoster)
 }

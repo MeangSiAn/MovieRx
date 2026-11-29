@@ -2,7 +2,7 @@ package com.mosstis.movierx.feature.receipt
 
 import com.mosstis.movierx.core.presentation.base.BaseViewModel
 import com.mosstis.movierx.core.presentation.error.messageRes
-import com.mosstis.movierx.domain.movie.model.RequestMovie
+import com.mosstis.movierx.domain.movie.model.MovieQuery
 import com.mosstis.movierx.domain.movie.model.RequestRecommendMovie
 import com.mosstis.movierx.domain.movie.repository.MovieRepository
 import com.mosstis.movierx.domain.provider.repository.ProviderRepository
@@ -121,7 +121,7 @@ class ReceiptViewModel @Inject constructor(
             }
         ) {
             val request = RequestRecommendMovie(
-                mediaType = RequestMovie.MEDIA_TYPE_ALL,
+                mediaType = MovieQuery.MEDIA_TYPE_ALL,
                 origin = uiState.value.selectedNation.origin,
                 // "5년 이내"면 올해 - 5년부터. 상관없음이면 null → 파라미터 생략
                 yearFrom = uiState.value.selectedPeriod.yearsAgo?.let { currentYear() - it },

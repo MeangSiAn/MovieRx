@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.mosstis.movierx.core.presentation.contract.UiAction
 import com.mosstis.movierx.core.presentation.contract.UiEffect
 import com.mosstis.movierx.core.presentation.contract.UiState
-import com.mosstis.movierx.domain.movie.model.RecommendMovie
+import com.mosstis.movierx.domain.movie.model.TitleSummary
 import com.mosstis.movierx.feature.receipt.model.ReceiptMood
 import com.mosstis.movierx.feature.receipt.model.ReceiptNation
 import com.mosstis.movierx.feature.receipt.model.ReceiptPeriod
@@ -20,7 +20,7 @@ object ReceiptContract {
         val selectedPeriod: ReceiptPeriod = ReceiptPeriod.ANY,
         val selectedNation: ReceiptNation = ReceiptNation.ANY,
         val selectedTime: ReceiptTime = ReceiptTime.WITHIN_120,
-        val recommendMovies : List<RecommendMovie> = emptyList(),
+        val recommendMovies : List<TitleSummary> = emptyList(),
         val issueNumber: String = "", // 교부번호. 처방 완료 시 발급 (A1B2C3D4E5)
         val issuedAt: String = "",    // 발급 시각. 처방 완료 시 기록 (2026. 11. 03. 21:42)
         val selectedMovieId: Int? = null, // 처방 결과에서 선택한 영화 (단일 선택)

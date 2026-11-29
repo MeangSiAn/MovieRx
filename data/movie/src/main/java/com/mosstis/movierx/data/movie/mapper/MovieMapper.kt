@@ -1,12 +1,12 @@
 package com.mosstis.movierx.data.movie.mapper
 
-import com.mosstis.movierx.core.network.model.RandomMovieData
-import com.mosstis.movierx.core.network.model.RandomMovieResponse
-import com.mosstis.movierx.domain.movie.model.RecommendMovie
-import com.mosstis.movierx.domain.movie.model.RecommendMovieData
+import com.mosstis.movierx.core.network.model.TitleSummaryResponse
+import com.mosstis.movierx.core.network.model.TitleListResponse
+import com.mosstis.movierx.domain.movie.model.TitleSummary
+import com.mosstis.movierx.domain.movie.model.TitleList
 
-internal fun RandomMovieResponse.toDomain() : RecommendMovieData {
-    return RecommendMovieData(
+internal fun TitleListResponse.toDomain() : TitleList {
+    return TitleList(
         movies = this.movieList.map {
             it.toDomain()
         }
@@ -14,8 +14,8 @@ internal fun RandomMovieResponse.toDomain() : RecommendMovieData {
 }
 
 /** DTO에서 비어 있을 수 있는 값은 domain이 non-null이라 기본값으로 채운다. */
-internal fun RandomMovieData.toDomain() : RecommendMovie {
-    return RecommendMovie(
+internal fun TitleSummaryResponse.toDomain() : TitleSummary {
+    return TitleSummary(
         id = this.id,
         mediaType = this.mediaType,
         title = this.movieTitle,

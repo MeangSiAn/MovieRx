@@ -1,7 +1,7 @@
 package com.mosstis.movierx.feature.receipt.model
 
 import androidx.compose.runtime.Immutable
-import com.mosstis.movierx.domain.movie.model.RecommendMovie
+import com.mosstis.movierx.domain.movie.model.TitleSummary
 
 /** 처방 결과 화면의 영화 한 줄. */
 @Immutable
@@ -20,7 +20,7 @@ data class ReceiptMovieUiModel(
  * 서버 추천 결과 → 처방 결과 화면 모델.
  * 디자인상 처방 사유는 첫 번째(대표) 영화에만 보여주므로 [showReason]이 true일 때만 content를 사유로 쓴다.
  */
-fun RecommendMovie.toReceiptMovieUiModel(showReason: Boolean): ReceiptMovieUiModel =
+fun TitleSummary.toReceiptMovieUiModel(showReason: Boolean): ReceiptMovieUiModel =
     ReceiptMovieUiModel(
         id = id,
         title = title,

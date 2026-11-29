@@ -1,7 +1,7 @@
 package com.mosstis.movierx.feature.receipt.model
 
 import androidx.annotation.StringRes
-import com.mosstis.movierx.domain.movie.model.RequestMovie
+import com.mosstis.movierx.domain.movie.model.MovieQuery
 import com.mosstis.movierx.feature.receipt.R
 
 /**
@@ -14,11 +14,11 @@ enum class ReceiptNation(
 ) {
     KOREAN(
         labelRes = R.string.receipt_nation_korean,
-        origin = RequestMovie.ORIGIN_KOREAN,
+        origin = MovieQuery.ORIGIN_KOREAN,
     ),
     FOREIGN(
         labelRes = R.string.receipt_nation_foreign,
-        origin = RequestMovie.ORIGIN_FOREIGN,
+        origin = MovieQuery.ORIGIN_FOREIGN,
     ),
     ANY(
         labelRes = R.string.receipt_nation_any,

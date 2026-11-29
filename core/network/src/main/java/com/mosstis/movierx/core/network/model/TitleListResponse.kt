@@ -4,8 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RandomMovieResponse(
-    @SerialName("results") val movieList : List<RandomMovieData> = emptyList(),
+data class TitleListResponse(
+    @SerialName("results") val movieList : List<TitleSummaryResponse> = emptyList(),
 )
 
 /**
@@ -13,7 +13,7 @@ data class RandomMovieResponse(
  * id, title 외에는 영화마다 비어 있을 수 있어서 nullable 또는 기본값으로 둔다.
  */
 @Serializable
-data class RandomMovieData(
+data class TitleSummaryResponse(
     @SerialName("id") val id : Int,
     @SerialName("media_type") val mediaType : String = "movie", // movie / tv
     @SerialName("title") val movieTitle : String,

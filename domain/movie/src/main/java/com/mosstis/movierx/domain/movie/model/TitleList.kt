@@ -1,10 +1,10 @@
 package com.mosstis.movierx.domain.movie.model
 
-data class RecommendMovieData(
-    val movies : List<RecommendMovie>
+data class TitleList(
+    val movies : List<TitleSummary>
 )
 
-data class RecommendMovie(
+data class TitleSummary(
     val id : Int,
     val mediaType : String,    // movie / tv — 상세 조회 경로에 필요
     val title : String,

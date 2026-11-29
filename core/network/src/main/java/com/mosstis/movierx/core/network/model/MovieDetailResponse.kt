@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * 영화/시리즈 상세 (/api/titles/{media_type}/{item_id}).
- * 기본 필드는 RandomMovieData와 같고, 감독·출연진·OTT 제공 방식·출처 표기가 추가된다.
+ * 기본 필드는 TitleSummaryResponse와 같고, 감독·출연진·OTT 제공 방식·출처 표기가 추가된다.
  */
 @Serializable
 data class MovieDetailResponse(

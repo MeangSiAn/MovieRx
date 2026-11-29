@@ -4,7 +4,7 @@ import com.mosstis.movierx.core.presentation.contract.UiAction
 import com.mosstis.movierx.core.presentation.contract.UiEffect
 import com.mosstis.movierx.core.presentation.contract.UiState
 import com.mosstis.movierx.domain.movie.model.MovieDetail
-import com.mosstis.movierx.domain.movie.model.RecommendMovie
+import com.mosstis.movierx.domain.movie.model.TitleSummary
 
 object DetailContract {
 
@@ -13,7 +13,7 @@ object DetailContract {
         data class Success(
             val movie: MovieDetail,
             val userOtts : Set<String> = emptySet(),
-            val connectionMovie : List<RecommendMovie>? = null, // 연관 영화. 아직 못 받았거나 실패하면 null
+            val connectionMovie : List<TitleSummary>? = null, // 연관 영화. 아직 못 받았거나 실패하면 null
             val showSelectLink : Boolean = false, // 제공하는 ott가 여러개라 링크가 여러개인경우 선택 팝업 열기 용도
             val isBookMarked : Boolean = false // 북마크 저장 여부
         ) : State
