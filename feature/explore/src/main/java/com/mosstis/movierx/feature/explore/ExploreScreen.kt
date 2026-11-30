@@ -88,6 +88,7 @@ private val SmallLogoShape = RoundedCornerShape(4.dp)
 fun ExploreScreen(
     uiState: ExploreContract.State,
     onAction: (ExploreContract.Action) -> Unit,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 첫 진입(아직 아무 데이터도 없음)일 때만 화면 전체 로딩.
@@ -115,7 +116,7 @@ fun ExploreScreen(
         selectedOttId = uiState.selectOttId,
         topRanks = topRanks,
         isTopLoading = uiState.isLoading,
-        onSearchClick = {},
+        onSearchClick = onSearchClick,
         onBannerClick = {},
         onTabClick = { onAction(ExploreContract.Action.OnTabClick(it)) },
         onOttClick = { onAction(ExploreContract.Action.OnOttClick(it.id)) },

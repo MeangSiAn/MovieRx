@@ -13,6 +13,7 @@ data class MovieColor (
     val selectedBg : Color,
     val sheetBg : Color,
     val subText : Color,
+    val highlight : Color = Color(0xFFF5A524),     // 검색어 강조
     val moodTired : Color = Color(0xFF8FA9C9),      // 코미디
     val moodGloomy : Color = Color(0xFF7C8CC4),     // 멜로
     val moodAnxious : Color = Color(0xFF7FC4A0),    // 공포

@@ -1,0 +1,10 @@
+<resources>
+    <string name="search_placeholder">영화, 시리즈 제목 검색</string>
+    <string name="search_clear">검색어 지우기</string>
+    <string name="search_cancel">취소</string>
+    <string name="search_result_count">검색 결과 %1$d</string>
+    <string name="search_empty">검색 결과가 없어요</string>
+    <string name="search_type_movie">영화</string>
+    <string name="search_type_series">시리즈</string>
+    <string name="search_not_in_my_ott">내 OTT에 없음</string>
+</resources>

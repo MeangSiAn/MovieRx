@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun ExploreRoute(
+    onNavigateToSearch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -16,6 +17,7 @@ fun ExploreRoute(
     ExploreScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
+        onSearchClick = onNavigateToSearch,
         modifier = modifier,
     )
 }
