@@ -69,6 +69,25 @@ fun Provider.toOttUiModel() : ExploreOttUiModel {
     )
 }
 
+/**
+ * 작품 요약 → TOP 10 한 칸. 순위는 리스트 순서로 매긴다.
+ * [selectedOttId]가 있으면 그 OTT 로고를, 없으면 첫 번째 OTT 로고를 보여준다.
+ */
+fun TitleSummary.toRankUiModel(rank: Int, selectedOttId: Int): ExploreRankUiModel {
+    val ott = ottList.firstOrNull { it.id == selectedOttId } ?: ottList.firstOrNull()
+    return ExploreRankUiModel(
+        rank = rank,
+        id = id,
+        mediaType = mediaType,
+        title = title,
+        posterUrl = smallPoster.ifEmpty { largePoster },
+        ottLogoUrl = ott?.logoImg.orEmpty(),
+    )
+}
+
+fun List<TitleSummary>.toRankUiModels(selectedOttId: Int): List<ExploreRankUiModel> =
+    take(10).mapIndexed { index, item -> item.toRankUiModel(rank = index + 1, selectedOttId = selectedOttId) }
+
 fun List<TitleSummary>.toBannerUiModels(label: String): List<ExploreBannerUiModel> =
     map { it.toBannerUiModel(label) }
 

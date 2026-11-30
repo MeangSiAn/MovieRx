@@ -1,6 +1,7 @@
 package com.mosstis.movierx.feature.explore
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -28,6 +30,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -52,7 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import coil3.compose.AsyncImage
+import com.mosstis.movierx.core.designsystem.component.MovieLoading
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.explore.model.ExploreBannerUiModel
@@ -61,10 +69,14 @@ import com.mosstis.movierx.feature.explore.model.ExploreRankUiModel
 import com.mosstis.movierx.feature.explore.model.ExploreTab
 import com.mosstis.movierx.feature.explore.model.toBannerUiModels
 import com.mosstis.movierx.feature.explore.model.toProviderUiModel
+import com.mosstis.movierx.feature.explore.model.toRankUiModels
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 
+private val OttLogoShape = RoundedCornerShape(14.dp)
+private val OttRingGap = 4.dp
+private val OttRingShape = RoundedCornerShape(18.dp) // 로고 모서리(14) + 간격(4)
 private val HeroHeight = 400.dp          // 상태바 뒤까지 그리는 상단 배너 높이
 private val OttLogoSize = 56.dp
 private val RankItemWidth = 132.dp       // 순위 숫자 + 포스터
@@ -78,21 +90,35 @@ fun ExploreScreen(
     onAction: (ExploreContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 첫 진입(아직 아무 데이터도 없음)일 때만 화면 전체 로딩.
+    // 탭/OTT 변경으로 다시 불러올 때는 화면을 유지하고 TOP 영역에만 로딩을 보여준다.
+    if (uiState.isLoading && uiState.bannerItems.isEmpty() && uiState.providers.isEmpty()) {
+        MovieLoading(modifier = modifier)
+        return
+    }
+
     // 상단 배너(bannerItems)이 바뀔 때만 다시 매핑
     val pickLabel = stringResource(R.string.explore_pick_label)
-    val banners = remember(uiState.bannerItems, pickLabel) {
+    val banners = remember (uiState.bannerItems, pickLabel) {
         uiState.bannerItems.toBannerUiModels(label = pickLabel)
+    }
+
+    // TOP 10: 목록이나 선택 OTT(로고 결정에 쓰임)가 바뀔 때만 다시 매핑
+    val topRanks = remember(uiState.ottContentsItems, uiState.selectOttId) {
+        uiState.ottContentsItems.toRankUiModels(selectedOttId = uiState.selectOttId)
     }
 
     ExploreContent(
         banners = banners,
-        selectedTab = ExploreTab.ALL,
+        selectedTab = uiState.selectType,
         otts = uiState.providers.toProviderUiModel(), // 여긴 바귈 가능성 없음
-        topRanks = emptyList(),
+        selectedOttId = uiState.selectOttId,
+        topRanks = topRanks,
+        isTopLoading = uiState.isLoading,
         onSearchClick = {},
         onBannerClick = {},
-        onTabClick = {},
-        onOttClick = {},
+        onTabClick = { onAction(ExploreContract.Action.OnTabClick(it)) },
+        onOttClick = { onAction(ExploreContract.Action.OnOttClick(it.id)) },
         onTopMoreClick = {},
         onRankClick = {},
         modifier = modifier,
@@ -105,7 +131,9 @@ internal fun ExploreContent(
     banners: List<ExploreBannerUiModel>,        // 상단 큐레이션 배너
     selectedTab: ExploreTab,                    // 전체 / 영화 / 시리즈
     otts: List<ExploreOttUiModel>,              // OTT 바로가기
+    selectedOttId: Int,                         // 선택된 OTT id (-1이면 선택 없음)
     topRanks: List<ExploreRankUiModel>,         // 오늘의 TOP 10
+    isTopLoading: Boolean,                      // TOP 리스트 다시 불러오는 중 (탭/OTT 변경)
     onSearchClick: () -> Unit,
     onBannerClick: (ExploreBannerUiModel) -> Unit,
     onTabClick: (ExploreTab) -> Unit,
@@ -114,6 +142,7 @@ internal fun ExploreContent(
     onRankClick: (ExploreRankUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -136,13 +165,14 @@ internal fun ExploreContent(
 
         if (otts.isNotEmpty()) {
             Spacer(modifier = Modifier.height(MovieSpacing.space20))
-            OttShortcutRow(otts = otts, onOttClick = onOttClick)
+            OttShortcutRow(otts = otts, selectedOttId = selectedOttId, onOttClick = onOttClick)
         }
 
-        if (topRanks.isNotEmpty()) {
+        if (topRanks.isNotEmpty() || isTopLoading) {
             Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
             TopRankSection(
                 ranks = topRanks,
+                isLoading = isTopLoading,
                 onMoreClick = onTopMoreClick,
                 onRankClick = onRankClick,
             )
@@ -188,7 +218,6 @@ private fun ExploreHero(
     banners: List<ExploreBannerUiModel>,
     onBannerClick: (ExploreBannerUiModel) -> Unit,
 ) {
-    val pagerState = rememberPagerState(pageCount = { banners.size })
 
     Box(
         modifier = Modifier
@@ -202,9 +231,12 @@ private fun ExploreHero(
         val pagerIsDragged by pagerState.interactionSource.collectIsDraggedAsState()
         val pageInteractionSource = remember { MutableInteractionSource() }
         val pageIsPressed by pageInteractionSource.collectIsPressedAsState()
-        val auto = !pageIsPressed && !pagerIsDragged
+        // 화면이 가려지면(백그라운드 등) RESUMED가 아니게 되어 자동 넘김이 멈춘다
+        val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+        val isResumed = lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+        val auto = !pageIsPressed && !pagerIsDragged && isResumed
         if(auto && banners.size > 1) {
-            LaunchedEffect(pagerState, pageInteractionSource) {
+            LaunchedEffect(pagerState) {
                 while(true) {
                     delay(2000.milliseconds)
                     val count = pagerState.pageCount
@@ -406,6 +438,7 @@ private fun ExploreTabRow(
 @Composable
 private fun OttShortcutRow(
     otts: List<ExploreOttUiModel>,
+    selectedOttId: Int,
     onOttClick: (ExploreOttUiModel) -> Unit,
 ) {
     LazyRow(
@@ -413,9 +446,12 @@ private fun OttShortcutRow(
         horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space12),
     ) {
         items(items = otts, key = { it.id }) { ott ->
+            val isSelected = ott.id == selectedOttId
             Column(
                 modifier = Modifier
-                    .width(OttLogoSize + MovieSpacing.space8)
+                    .width(OttLogoSize + OttRingGap * 2)
+                    // 하나가 선택되면 나머지는 흐리게 해서 선택된 것이 로고 색과 상관없이 드러나게 한다
+                    .alpha(if (selectedOttId != -1 && !isSelected) 0.4f else 1f)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button, onClick = { onOttClick(ott) }),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -424,16 +460,29 @@ private fun OttShortcutRow(
                     model = ott.logoUrl,
                     contentDescription = null, // 아래 텍스트(OTT 이름)가 같은 의미를 전달한다
                     modifier = Modifier
-                        .size(OttLogoSize)
-                        .clip(RoundedCornerShape(14.dp))
+                        // 선택 링: 로고 바깥에 간격(OttRingGap)을 두고 테두리를 그린다.
+                        // 로고에 바로 붙이면 웨이브처럼 흰 배경 로고에서는 테두리가 묻히기 때문.
+                        // 링 자리는 항상 잡아 두고 색만 바꿔 선택이 바뀌어도 크기가 흔들리지 않게 한다.
+                        .size(OttLogoSize + OttRingGap * 2)
+                        .border(
+                            width = 2.dp,
+                            color = if (isSelected) MovieTheme.colors.white else Color.Transparent,
+                            shape = OttRingShape,
+                        )
+                        .padding(OttRingGap)
+                        .clip(OttLogoShape)
                         .background(MovieTheme.colors.chipBg), // 로딩 중 / 이미지 없을 때
                     contentScale = ContentScale.Crop,
                 )
                 Spacer(modifier = Modifier.height(MovieSpacing.space8))
                 Text(
                     text = ott.name,
-                    style = MovieTheme.typography.meta,
-                    color = MovieTheme.colors.subText,
+                    style = if (isSelected) {
+                        MovieTheme.typography.meta.copy(fontWeight = FontWeight.SemiBold)
+                    } else {
+                        MovieTheme.typography.meta
+                    },
+                    color = if (isSelected) MovieTheme.colors.white else MovieTheme.colors.subText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -446,6 +495,7 @@ private fun OttShortcutRow(
 @Composable
 private fun TopRankSection(
     ranks: List<ExploreRankUiModel>,
+    isLoading: Boolean,
     onMoreClick: () -> Unit,
     onRankClick: (ExploreRankUiModel) -> Unit,
 ) {
@@ -456,7 +506,7 @@ private fun TopRankSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.explore_top10_title),
+            text = stringResource(R.string.explore_pick_label),
             modifier = Modifier.weight(1f),
             style = MovieTheme.typography.screenTitle,
             color = MovieTheme.colors.white,
@@ -472,12 +522,30 @@ private fun TopRankSection(
         )
     }
     Spacer(modifier = Modifier.height(MovieSpacing.space12))
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = MovieSpacing.screenHorizontal),
-        horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space4),
+    // 다시 불러오는 동안 기존 리스트는 흐리게 남겨 두고 가운데 로딩 표시 (영역 높이가 바뀌어 화면이 튀지 않게)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = RankPosterHeight),
+        contentAlignment = Alignment.Center,
     ) {
-        items(items = ranks, key = { it.rank }) { item ->
-            RankItem(item = item, onClick = { onRankClick(item) })
+        LazyRow(
+            modifier = Modifier.alpha(if (isLoading) 0.3f else 1f),
+            contentPadding = PaddingValues(horizontal = MovieSpacing.screenHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(MovieSpacing.space4),
+            userScrollEnabled = !isLoading,
+        ) {
+            items(items = ranks, key = { it.rank }) { item ->
+                RankItem(item = item, onClick = { if (!isLoading) onRankClick(item) })
+            }
+        }
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(28.dp),
+                color = MovieTheme.colors.white,
+                trackColor = MovieTheme.colors.chipBg,
+                strokeWidth = 3.dp,
+            )
         }
     }
 }
@@ -571,7 +639,7 @@ private fun ExploreContentPreview() {
                 ExploreBannerUiModel(
                     id = 1,
                     mediaType = "movie",
-                    label = "처방전 PICK",
+                    label = "인기 PICK",
                     subtitle = "세 자매와 막내의 사계절",
                     title = "바닷마을\n다이어리",
                     backdropUrl = "",
@@ -599,6 +667,8 @@ private fun ExploreContentPreview() {
             onBannerClick = {},
             onTabClick = {},
             onOttClick = {},
+            isTopLoading = false,
+            selectedOttId = 8,
             onTopMoreClick = {},
             onRankClick = {},
         )
