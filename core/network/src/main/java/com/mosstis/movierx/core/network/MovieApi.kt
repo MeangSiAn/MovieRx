@@ -25,6 +25,7 @@ interface MovieApi {
     suspend fun getTitles(
         @Query("limit") count : Int,
         @Query("media_type") mediaType : String, // movie / tv / all
+        @Query("provider") providerId: Int?,   // null이면 파라미터 생략 → 전체 OTT
         @Query("sort") sort : String, // 정렬
         @Query("origin") origin : String?,     // null이면 파라미터 생략 → 국내 + 해외
         @Query("available") available : Boolean,

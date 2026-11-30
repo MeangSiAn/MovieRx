@@ -28,6 +28,7 @@ class MovieRepositoryImpl @Inject constructor(
             movieApi.getTitles(
                 count = req.count,
                 mediaType = req.mediaType,
+                providerId = req.providerId,
                 sort = req.sort,
                 origin = req.origin,
                 available = req.available,

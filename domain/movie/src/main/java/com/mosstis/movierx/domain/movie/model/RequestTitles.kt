@@ -4,6 +4,7 @@ package com.mosstis.movierx.domain.movie.model
 data class RequestTitles(
     val sort: String,                                  // MovieQuery.SORT_LATEST 등
     val mediaType: String = MovieQuery.MEDIA_TYPE_ALL,
+    val providerId : Int? = null,                        // ottId
     val origin: String? = null,                        // null → 국내 + 해외
     val available: Boolean = true,                     // OTT에 있는 작품만
     val koTitle: Boolean = true,                       // 한국어 제목이 있는 작품만
