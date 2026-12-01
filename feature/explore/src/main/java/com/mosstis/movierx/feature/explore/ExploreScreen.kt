@@ -114,12 +114,13 @@ fun ExploreScreen(
         selectedTab = uiState.selectType,
         otts = uiState.providers.toProviderUiModel(), // 여긴 바귈 가능성 없음
         selectedOttId = uiState.selectOttId,
+        selectedOttName = uiState.selectOttName,
         topRanks = topRanks,
         isTopLoading = uiState.isLoading,
         onSearchClick = onSearchClick,
         onBannerClick = {},
         onTabClick = { onAction(ExploreContract.Action.OnTabClick(it)) },
-        onOttClick = { onAction(ExploreContract.Action.OnOttClick(it.id)) },
+        onOttClick = { onAction(ExploreContract.Action.OnOttClick(it.id, it.name)) },
         onTopMoreClick = {},
         onRankClick = {},
         modifier = modifier,
@@ -133,6 +134,7 @@ internal fun ExploreContent(
     selectedTab: ExploreTab,                    // 전체 / 영화 / 시리즈
     otts: List<ExploreOttUiModel>,              // OTT 바로가기
     selectedOttId: Int,                         // 선택된 OTT id (-1이면 선택 없음)
+    selectedOttName : String,                   // 선택된 OTT name
     topRanks: List<ExploreRankUiModel>,         // 오늘의 TOP 10
     isTopLoading: Boolean,                      // TOP 리스트 다시 불러오는 중 (탭/OTT 변경)
     onSearchClick: () -> Unit,
@@ -173,6 +175,7 @@ internal fun ExploreContent(
             Spacer(modifier = Modifier.height(MovieSpacing.sectionGap))
             TopRankSection(
                 ranks = topRanks,
+                selectOttName = selectedOttName,
                 isLoading = isTopLoading,
                 onMoreClick = onTopMoreClick,
                 onRankClick = onRankClick,
@@ -496,6 +499,7 @@ private fun OttShortcutRow(
 @Composable
 private fun TopRankSection(
     ranks: List<ExploreRankUiModel>,
+    selectOttName: String,
     isLoading: Boolean,
     onMoreClick: () -> Unit,
     onRankClick: (ExploreRankUiModel) -> Unit,
@@ -507,7 +511,7 @@ private fun TopRankSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.explore_pick_label),
+            text = stringResource(R.string.explore_pick_label, selectOttName),
             modifier = Modifier.weight(1f),
             style = MovieTheme.typography.screenTitle,
             color = MovieTheme.colors.white,
@@ -670,6 +674,7 @@ private fun ExploreContentPreview() {
             onOttClick = {},
             isTopLoading = false,
             selectedOttId = 8,
+            selectedOttName = "",
             onTopMoreClick = {},
             onRankClick = {},
         )

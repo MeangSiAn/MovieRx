@@ -15,6 +15,7 @@ object ExploreContract {
         val providers : List<Provider> = emptyList(),
         val selectType : ExploreTab = ExploreTab.ALL, // 선택 타입 (전체, 영화, 시리즈)
         val selectOttId : Int = -1, // 선택 OTT
+        val selectOttName : String = "",
 
         val ottContentsItems : List<TitleSummary> = emptyList(),
 
@@ -22,7 +23,7 @@ object ExploreContract {
 
     sealed interface Action : UiAction {
         data class OnTabClick(val type : ExploreTab) : Action
-        data class OnOttClick(val ottId : Int) : Action
+        data class OnOttClick(val ottId : Int, val ottName : String) : Action
     }
 
     sealed interface Effect : UiEffect

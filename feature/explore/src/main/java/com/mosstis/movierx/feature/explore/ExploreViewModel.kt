@@ -41,7 +41,7 @@ class ExploreViewModel @Inject constructor(
             }
             // OTT 누르면 선택 OTT id 바꿈
             is ExploreContract.Action.OnOttClick -> {
-                updateState { copy(selectOttId = action.ottId) }
+                updateState { copy(selectOttId = action.ottId, selectOttName = action.ottName) }
                 updateOttItems()
             }
         }
@@ -108,6 +108,7 @@ class ExploreViewModel @Inject constructor(
                         providers = providersItems,
                         selectType = ExploreTab.ALL,
                         selectOttId = providersItems.first().id.toInt(),
+                        selectOttName = providersItems.first().ottNameKo,
                         ottContentsItems = movieItems
                     )
                 }

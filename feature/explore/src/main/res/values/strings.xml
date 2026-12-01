@@ -1,7 +1,7 @@
 <resources>
     <string name="explore_title">둘러보기</string>
     <string name="explore_search">검색</string>
-    <string name="explore_pick_label">인기 PICK</string>
+    <string name="explore_pick_label">%1$s PICK</string>
     <string name="explore_rx_pick_label">처방전 PICK</string>
 
     <!-- 콘텐츠 종류 탭 -->
