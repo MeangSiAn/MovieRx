@@ -1,6 +1,10 @@
 package com.mosstis.movierx.domain.movie.model
 
 data class TitleList(
+    val page : Int,
+    val limit : Int,
+    val total : Int,
+    val totalPage : Int,
     val movies : List<TitleSummary>
 )
 

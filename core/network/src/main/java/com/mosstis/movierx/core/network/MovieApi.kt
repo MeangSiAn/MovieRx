@@ -61,4 +61,15 @@ interface MovieApi {
         @Query("limit") count : Int,
         @Query("provider") provider : String?, // null이면 파라미터 생략 → 전체 OTT
     ) : TitleListResponse // 연관영화 가져오기
+
+    // 영화 검색
+    @GET("api/titles/search")
+    suspend fun getSearchMovies(
+        @Query("keyword") keyWord : String,
+        @Query("page") page : Int,             // 1부터 시작
+        @Query("media_type") mediaType : String,
+        @Query("limit") count : Int,
+        @Query("available") available : Boolean,
+        @Query("ko_title") koTitle : Boolean
+    ) : TitleListResponse
 }

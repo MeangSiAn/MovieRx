@@ -8,6 +8,10 @@ import com.mosstis.movierx.domain.movie.model.TitleList
 
 internal fun TitleListResponse.toDomain() : TitleList {
     return TitleList(
+        page = this.page,
+        limit = this.limit,
+        total = this.total,
+        totalPage = this.total_pages,
         movies = this.movieList.map {
             it.toDomain()
         }

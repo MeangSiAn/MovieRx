@@ -14,6 +14,7 @@ interface MovieRepository {
     suspend fun getRecommendMovie(req : RequestRecommendMovie) : TitleList
     suspend fun getMovieDetail(mediaType : String, itemId : Int) : MovieDetail
     suspend fun getConnectionMovie(req : RequestConnectionMovie) : TitleList
+    suspend fun getSearchMovies(req : RequestConnectionMovie) : TitleList
 
     suspend fun saveBookMark(req : RequestBookMark)
     suspend fun deleteBookMark(itemId : Int, mediaType: String)

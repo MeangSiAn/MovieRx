@@ -67,12 +67,27 @@ class MovieRepositoryImpl @Inject constructor(
         return safeApiCall {
             movieApi.getConnectionMovie(
                 mediaType = req.mediaType,
-                itemId = req.itemId,
+                itemId = req.itemId ?: -1,
                 count = req.count,
                 provider = req.provider.joinToString(",").ifEmpty { null },
             )
         }.toDomain()
     }
+
+    /** 영화 검색 **/
+    override suspend fun getSearchMovies(req: RequestConnectionMovie): TitleList {
+        return safeApiCall {
+            movieApi.getSearchMovies(
+                keyWord = req.keyWord,
+                page = req.page,
+                mediaType = req.mediaType,
+                count = req.count,
+                available = req.available,
+                koTitle = req.koTitle,
+            )
+        }.toDomain()
+    }
+
 
     /** BookMark 저장 (Room) **/
     override suspend fun saveBookMark(req: RequestBookMark) {

@@ -5,6 +5,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class TitleListResponse(
+    @SerialName("page") val page : Int = 1,
+    @SerialName("limit") val limit : Int = 0,
+    @SerialName("total") val total : Int = 0,
+    @SerialName("total_pages") val total_pages : Int = 1,
     @SerialName("results") val movieList : List<TitleSummaryResponse> = emptyList(),
 )
 
