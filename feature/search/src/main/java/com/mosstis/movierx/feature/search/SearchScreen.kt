@@ -16,17 +16,22 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,10 +58,14 @@ import coil3.compose.AsyncImage
 import com.mosstis.movierx.core.designsystem.theme.MovieSpacing
 import com.mosstis.movierx.core.designsystem.theme.MovieTheme
 import com.mosstis.movierx.feature.search.model.SearchResultUiModel
+import com.mosstis.movierx.feature.search.model.toSearchResultUiModels
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import com.mosstis.movierx.core.designsystem.R as DesignSystemR
 
 private val SearchBarShape = RoundedCornerShape(12.dp)
 private val PosterShape = RoundedCornerShape(8.dp)
+private const val LoadMoreThreshold = 3 // 끝에서 몇 개 남았을 때 미리 불러올지
 
 @Composable
 fun SearchScreen(
@@ -65,14 +74,20 @@ fun SearchScreen(
     onCancelClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 페이지가 붙을 때마다 리스트가 바뀌므로, 결과가 바뀔 때만 다시 매핑
+    val results = remember(uiState.searchMovies) { uiState.searchMovies.toSearchResultUiModels() }
+
     SearchContent(
         query = uiState.query,
-        results = emptyList(),
+        results = results,
+        totalCount = uiState.totalCount,
+        isLoadingMore = uiState.isLoadingMore,
         onQueryChange = { onAction(SearchContract.Action.ChangeQuery(it)) },
         onClearClick = { onAction(SearchContract.Action.ClearQuery) },
-        onSearch = {},
+        onSearch = { onAction(SearchContract.Action.Search) },
         onCancelClick = onCancelClick,
-        onResultClick = {},
+        onResultClick = { onAction(SearchContract.Action.ClickMovie(it.mediaType, it.id)) },
+        onLoadMore = { onAction(SearchContract.Action.LoadNextPage) },
         modifier = modifier,
     )
 }
@@ -82,11 +97,14 @@ fun SearchScreen(
 internal fun SearchContent(
     query: String,
     results: List<SearchResultUiModel>,
+    totalCount: Int,                            // 전체 결과 수 (검색 결과 N)
+    isLoadingMore: Boolean,                     // 다음 페이지 불러오는 중 (목록 맨 아래 로딩)
     onQueryChange: (String) -> Unit,
     onClearClick: () -> Unit,
     onSearch: () -> Unit,                       // 키보드 검색 버튼
     onCancelClick: () -> Unit,
     onResultClick: (SearchResultUiModel) -> Unit,
+    onLoadMore: () -> Unit,                     // 목록 끝에 닿음
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -115,6 +133,9 @@ internal fun SearchContent(
             else -> SearchResultList(
                 query = query,
                 results = results,
+                totalCount = totalCount,
+                isLoadingMore = isLoadingMore,
+                onLoadMore = onLoadMore,
                 onResultClick = {
                     focusManager.clearFocus()
                     onResultClick(it)
@@ -223,12 +244,35 @@ private fun SearchTopBar(
 private fun SearchResultList(
     query: String,
     results: List<SearchResultUiModel>,
+    totalCount: Int,
+    isLoadingMore: Boolean,
+    onLoadMore: () -> Unit,
     onResultClick: (SearchResultUiModel) -> Unit,
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    val listState = rememberLazyListState()
+    // LaunchedEffect는 처음 받은 람다를 계속 쓰므로, 최신 onLoadMore를 보도록 감싼다
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
+
+    // 마지막 아이템이 끝에서 LoadMoreThreshold개 안쪽으로 들어오면 다음 페이지 요청.
+    // snapshotFlow로 스크롤 상태를 읽어서 스크롤할 때마다 recomposition이 일어나지 않게 한다.
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val layoutInfo = listState.layoutInfo
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return@snapshotFlow false
+            lastVisible >= layoutInfo.totalItemsCount - 1 - LoadMoreThreshold
+        }
+            .distinctUntilChanged() // false → true로 바뀌는 순간에만 (끝에 머물러 있는 동안 계속 요청하지 않게)
+            .filter { it }
+            .collect { currentOnLoadMore() }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
+    ) {
         item {
             Text(
-                text = stringResource(R.string.search_result_count, results.size),
+                text = stringResource(R.string.search_result_count, totalCount),
                 modifier = Modifier.padding(
                     horizontal = MovieSpacing.screenHorizontal,
                     vertical = MovieSpacing.space12,
@@ -249,6 +293,23 @@ private fun SearchResultList(
                     thickness = 1.dp,
                     color = MovieTheme.colors.chipBg,
                 )
+            }
+        }
+        if (isLoadingMore) {
+            item(key = "loading_more") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = MovieSpacing.space16),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MovieTheme.colors.white,
+                        trackColor = MovieTheme.colors.chipBg,
+                        strokeWidth = 2.dp,
+                    )
+                }
             }
         }
     }
@@ -378,6 +439,9 @@ private fun SearchContentPreview() {
             onSearch = {},
             onCancelClick = {},
             onResultClick = {},
+            totalCount = 12,
+            isLoadingMore = false,
+            onLoadMore = {},
         )
     }
 }

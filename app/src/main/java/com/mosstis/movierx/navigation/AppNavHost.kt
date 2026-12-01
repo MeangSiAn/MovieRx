@@ -109,7 +109,10 @@ fun AppNavHost(
                     selectedTab = MainTab.EXPLORE,
                     onTabClick = { tabBackStack.switchTab(it.toKey()) },
                 ) {
-                    SearchRoute(onBack = { tabBackStack.removeLast() })
+                    SearchRoute(
+                        onBack = { tabBackStack.removeLast() },
+                        onNavigateToDetail = { mediaType, itemId -> tabBackStack.add(Detail(mediaType, itemId)) }
+                    )
                 }
             }
             entry<Bookmark> {
