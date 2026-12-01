@@ -31,7 +31,5 @@ object SplashContract {
         data object Retry : Action
     }
 
-    sealed interface Effect : UiEffect {
-        data object None : Effect
-    }
+    sealed interface Effect : UiEffect
 }

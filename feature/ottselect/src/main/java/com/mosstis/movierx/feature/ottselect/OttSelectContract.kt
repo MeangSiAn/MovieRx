@@ -5,7 +5,6 @@ import com.mosstis.movierx.core.presentation.contract.UiAction
 import com.mosstis.movierx.core.presentation.contract.UiEffect
 import com.mosstis.movierx.core.presentation.contract.UiState
 import com.mosstis.movierx.domain.provider.model.Provider
-import com.mosstis.movierx.domain.provider.model.ProviderData
 
 object OttSelectContract {
 

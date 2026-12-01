@@ -4,7 +4,6 @@ import com.mosstis.movierx.core.network.model.DataBaseStateResponse
 import com.mosstis.movierx.core.network.model.HealthResponse
 import com.mosstis.movierx.domain.system.model.DataBaseStateData
 import com.mosstis.movierx.domain.system.model.HealthData
-import kotlin.String
 
 internal fun HealthResponse.toDomain() : HealthData {
     return HealthData(
